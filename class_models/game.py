@@ -1,23 +1,24 @@
-
+from player import Player
+import main
 
 class Game():
-    def __init__(self, player, mongoclient, vague):
+    def __init__(self, player : Player, mongoclient, vague):
         self.player = player
         self.mongoclient = mongoclient
         self.vague = vague
 
-    def save_game():
+    def save_game(self):
         pass
 
-    def load_game():
+    def load_game(self):
         pass
 
-    def launch_game():
+    def launch_game(self):
+        pass # supposition : lancer la boucle de vagues
+
+    def show_leaderboard(self):
         pass
 
-    def show_leaderboard():
-        pass
-
-    def exit():
+    def exit(self):
         pass
     

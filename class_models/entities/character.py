@@ -10,7 +10,6 @@ class Character(Entity):
 
         super().__init__(name=name, hp = hp, max_hp = max_hp, attack = attack, defense = defense)
         self.equipements = []
-        print(self.name)
         self._attack = attack
         self._defense = defense
 
@@ -28,13 +27,15 @@ class Character(Entity):
 
     @property
     def defense(self):
-        calculated_defense = super().defense
+        calculated_defense = self._defense
+        # print("je suis calculated_defense", calculated_defense)
         for item in self.equipements:
             calculated_defense += item.stats.get("defense", 0)
         return calculated_defense
         
     @defense.setter
     def defense(self, value: int):
+        # print("je suis le setter de defense", value)
         self._defense = value
     
     def get_equipment(self, item : Item):
@@ -53,33 +54,62 @@ class Character(Entity):
                     equiped = equiped_item
                     # on retire l'objet équipé de la liste d'équipements
                     self.equipements.remove(equiped)
-                    # on ajoute le nouvel objet à la liste d'équipements
+                    # on ajoute le nouvel objet à la liste d'équipements et on le retire de l'inventaire
                     self.equipements.append(item)
+                    player.inventory.remove(item)
                     # on ajoute l'ancien objet à l'inventaire du joueur
                     player.inventory.append(equiped)
-            print(f"{self.name} a équipé {item.name} et a remplacé {item.name}. {item.name} a été ajouté à l'inventaire de {player.name}.")
+                    print(f"{self.name} a équipé {item.name} et a remplacé {equiped.name}. {equiped.name} a été ajouté à l'inventaire de {player.name}.")
 
                 
-                    
-
+                
                 
         
-    def unequipe_item(self, item):
+    def unequipe_item(self, item : Item, player : Player):
+        # on ajoute item à l'inventaire
+        player.inventory.append(item)
+        # on supprime item de la liste d'équipements
         self.equipements.remove(item)
+        print(f"{self.name} a déséquipé {item.name}. {item.name} a été ajouté à l'inventaire de {player.name}.")
 
     def is_slot_available(self, slot : str):
         for item in self.equipements:
             if item.type == slot:
+                print("slot non disponible")
                 return False
+        return True
 
-    
-        
+    def project_damage(self, target : 'Entity'):
+        pass
+
+    def play_turn():
+        pass
 
 p1 = Player(name="Player1")
 p1.inventory.append(Item(name="Casque en fer", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
 c1 = Character(name="Character1", hp=100, max_hp=100, attack=10, defense=5)
+c1.equipements.append(Item(name="Casque en rouille", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
+# print("équipements dans l'inventaire départ :")
+# for item in p1.inventory:
+#     print(item.name, item.type, item.stats)
 
-c1.equipe_item(item=p1.inventory[0], player=p1)
+# print("équipements du personnage :")
+# for item in c1.equipements:
+#     print(item.name, item.type, item.stats)
+
+c1.unequipe_item(item=c1.equipements[0], player=p1)
+# c1.equipe_item(item=p1.inventory[0], player=p1)
+print("équipements dans l'inventaire fin :")
+for item in p1.inventory:
+    print(item.name, item.type, item.stats)
+
+print("équipements du personnage :")
+for item in c1.equipements:
+    print(item.name, item.type, item.stats)
+
+# c1.unequipe_item(item=c1.equipements[0], player=p1)
+
+
         
         
 
