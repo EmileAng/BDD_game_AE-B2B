@@ -1,5 +1,3 @@
-
-
 class Entity():
 
     def __init__(self, name : str, hp : int, max_hp : int, attack : int, defense : int):
@@ -9,6 +7,7 @@ class Entity():
         self.max_hp = max_hp
         self.attack = attack
         self.defense = defense
+        self.team = []
 
     def is_alive(self):
         if self.hp > 0 :
@@ -18,7 +17,18 @@ class Entity():
         self.hp -= amount
 
     def heal(self, amount):
-        self.hp += amount
+        # vérifier si le soin dépasse le maximum de points de vie
+        if self.hp + amount > self.max_hp:
+            self.hp = self.max_hp
+        else:
+            self.hp += amount
 
-    def attack(self, target :Entity):
+    def use_attack(self, target : 'Entity'):
+        damage = self.attack - target.defense
+        if damage > 0:
+            target.take_damage(damage)
+
+    def play_turn():
         pass
+    
+  
