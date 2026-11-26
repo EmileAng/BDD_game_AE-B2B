@@ -1,6 +1,6 @@
 import db_init
-import utils
-import displays
+import old_files.utils as utils
+import old_files.displays as displays
 import random
 
 

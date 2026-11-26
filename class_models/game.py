@@ -21,4 +21,3 @@ class Game():
 
     def exit(self):
         pass
-    
