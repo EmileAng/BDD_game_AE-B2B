@@ -1,6 +1,8 @@
 from class_models.entities.enemy import Enemy
 from class_models.player import Player
 import math
+
+
 class Vague():
     def __init__(self, vague_actuelle : int, monsters : list['Enemy']):
 
@@ -20,8 +22,8 @@ class Vague():
         return usable_monsters
 
     
-    def play_vague(self):
-        pass
+    def play_vague(self, player : Player):
+        while player.team
 
     def get_difficulty(self):
         # renvoyer le lap par rapport au score nombre de (vagues)

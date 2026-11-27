@@ -1,11 +1,11 @@
-from item import Item
+from class_models.item import Item
 from class_models.entities.entity import Entity
 
 class Consumable(Item):
 
-    def __init__(self, name : str, description : str, drop_rate : int, rarity : str, item_type : str, stats : dict[str, int], effect : str ):
+    def __init__(self, name : str, description : str, drop_rate : int, rarity : str, item_type : str, stats : dict[str, int]):
         super().__init__(name=name, description=description, drop_rate=drop_rate, rarity=rarity, item_type=item_type, stats=stats)
-        self.effect = effect
+        
 
     def use(self, target : 'Entity'):
         effect_keys = list(self.stats.keys())

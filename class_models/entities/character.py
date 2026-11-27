@@ -1,14 +1,14 @@
 from class_models.entities.entity import Entity
 from class_models.item import Item
 from class_models.player import Player
+from class_models.equipable import Equipable
 
 
 class Character(Entity):
-
-    def __init__(self, name : str, hp : int, max_hp : int, attack : int, defense : int):
+    def __init__(self, name : str, hp : int, max_hp : int, attack : int, defense : int, equipement :list[Equipable]=None):
 
         super().__init__(name=name, hp = hp, max_hp = max_hp, attack = attack, defense = defense)
-        self.equipements = []
+        self.equipements = equipement
         self._attack = attack
         self._defense = defense
 
@@ -89,11 +89,13 @@ class Character(Entity):
     def play_turn():
         pass
 
-p1 = Player(name="Player1")
-p1.inventory.append(Item(name="Casque en fer", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
-c1 = Character(name="Character1", hp=100, max_hp=100, attack=10, defense=5)
-c1.equipements.append(Item(name="Casque en rouille", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
-m1 = ...
+# p1 = Player(name="Player1")
+# p1.inventory.append(Item(name="Casque en fer", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
+# c1 = Character(name="Character1", hp=100, max_hp=100, attack=10, defense=5)
+# c1.equipements.append(Item(name="Casque en rouille", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
+# m1 = ...
+
+
 # print("équipements dans l'inventaire départ :")
 # for item in p1.inventory:
 #     print(item.name, item.type, item.stats)
@@ -114,7 +116,7 @@ m1 = ...
 
 # # c1.unequipe_item(item=c1.equipements[0], player=p1)
 
-print(c1)
+# print(c1)
 
 
         

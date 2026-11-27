@@ -1,4 +1,4 @@
-from player import Player
+from class_models.player import Player
 import main
 
 class Game():
