@@ -3,7 +3,6 @@ from class_models.item import Item
 from class_models.player import Player
 
 
-
 class Character(Entity):
 
     def __init__(self, name : str, hp : int, max_hp : int, attack : int, defense : int):
@@ -12,6 +11,8 @@ class Character(Entity):
         self.equipements = []
         self._attack = attack
         self._defense = defense
+
+    
 
     @property
     def attack(self):
@@ -80,7 +81,10 @@ class Character(Entity):
         return True
 
     def project_damage(self, target : 'Entity'):
-        pass
+        projection = self.attack - target.defense
+        if projection < 1 :
+            return "attaque inéfficace"
+        return f"-{projection} HP"
 
     def play_turn():
         pass
@@ -89,6 +93,7 @@ p1 = Player(name="Player1")
 p1.inventory.append(Item(name="Casque en fer", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
 c1 = Character(name="Character1", hp=100, max_hp=100, attack=10, defense=5)
 c1.equipements.append(Item(name="Casque en rouille", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
+m1 = ...
 # print("équipements dans l'inventaire départ :")
 # for item in p1.inventory:
 #     print(item.name, item.type, item.stats)
@@ -97,17 +102,19 @@ c1.equipements.append(Item(name="Casque en rouille", description=" un casque en 
 # for item in c1.equipements:
 #     print(item.name, item.type, item.stats)
 
-c1.unequipe_item(item=c1.equipements[0], player=p1)
-# c1.equipe_item(item=p1.inventory[0], player=p1)
-print("équipements dans l'inventaire fin :")
-for item in p1.inventory:
-    print(item.name, item.type, item.stats)
-
-print("équipements du personnage :")
-for item in c1.equipements:
-    print(item.name, item.type, item.stats)
-
 # c1.unequipe_item(item=c1.equipements[0], player=p1)
+# # c1.equipe_item(item=p1.inventory[0], player=p1)
+# print("équipements dans l'inventaire fin :")
+# for item in p1.inventory:
+#     print(item.name, item.type, item.stats)
+
+# print("équipements du personnage :")
+# for item in c1.equipements:
+#     print(item.name, item.type, item.stats)
+
+# # c1.unequipe_item(item=c1.equipements[0], player=p1)
+
+print(c1)
 
 
         

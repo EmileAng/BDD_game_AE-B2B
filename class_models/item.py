@@ -7,3 +7,7 @@ class Item():
         self.rarity = rarity
         self.type = item_type
         self.stats = stats
+    
+    def __str__(self):
+            return (f"{self.name} | Effets : {self.stats}   Rareté : {self.rarity}" )
+    

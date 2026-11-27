@@ -8,7 +8,10 @@ class Entity():
         self.attack = attack
         self.defense = defense
         self.team = []
-
+        
+    def __str__(self):
+                return (f"{self.name} | HP : {self.hp}/{self.max_hp}    ATK : {self.attack}    DEF : {self.defense}")
+    
     def is_alive(self):
         if self.hp > 0 :
             return True

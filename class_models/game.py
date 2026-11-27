@@ -14,10 +14,11 @@ class Game():
         pass
 
     def launch_game(self):
+        self.player.create_team()
         pass # supposition : lancer la boucle de vagues
 
     def show_leaderboard(self):
         pass
 
     def exit(self):
-        pass
+        print("Merci d'avoir joué !")

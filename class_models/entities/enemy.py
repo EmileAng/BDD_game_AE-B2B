@@ -8,7 +8,6 @@ class Enemy(Entity):
         super().__init__(name=name, hp = hp, max_hp = max_hp, attack = attack, defense = defense)
         self.dropables = dropables
 
-
     def drop_loot(self):
         return self.dropables
 
