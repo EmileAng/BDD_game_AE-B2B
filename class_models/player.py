@@ -20,8 +20,11 @@ class Player():
     
 
         
-    def create_team(self):
+    def create_team(self, db):
+        # récupérer la liste des persos
+        character_list = db['characters']
         # afficher l'écran de selection des persos
+        Affichage.
         # récupérer l'index renvoyé
         # self.pick_character(index)
         pass

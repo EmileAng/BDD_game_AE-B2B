@@ -173,7 +173,7 @@ def VueChoixCible(team: List[Character], perso: Character, ennemis: List[Enemy])
 
 		details = Affichage.create_info_box(
 			titre="Projection des degats pour la cible",
-			info=str(perso.ProjectDamage(ennemis[index])),
+			info=str(perso.project_damage(ennemis[index])),
 			box_color="magenta",
 			text_color="white"
 		)

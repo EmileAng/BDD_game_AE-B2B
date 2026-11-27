@@ -233,6 +233,15 @@ Items.insert_many(ItemListDict)
 rarities.insert_many(RarityList)
 Saves.insert_many(SavesList)
 
+
+# test récupération depuis la db
+dico=[]
+test_characters = Monsters.find()
+for character in test_characters:
+	dico.append(character)
+print(dico)
+
+
 print("Database populated:")
 for name in database.list_collection_names():
 	print(f"  {name}: {database[name].count_documents({})} documents")
