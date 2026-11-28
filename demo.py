@@ -2,6 +2,9 @@
 
 Les données sont écrites en dur, MongoDB n'est pas nécessaire.
 """
+import pymongo
+import os
+from class_models.player import Player
 from models import CharacterSaveDB, MonsterSaveDB, SaveDB, ScoreDB
 from class_models.consumable import Consumable
 from class_models.affichage import Affichage
@@ -9,6 +12,8 @@ from class_models.entities.character import Character
 from class_models.entities.enemy import Enemy
 # from class_models.item import Item
 from class_models.equipable import Equipable
+from class_models.game import Game
+from pymongo import MongoClient
 
 from vues import (
 	VueChargerSauvegarde,
@@ -151,6 +156,10 @@ def main():
 		print("Ctrl+C détecté, sortie de la démo.")
 		pass
 
-
-if __name__ == "__main__":
-	main()
+	
+client : pymongo.MongoClient = pymongo.MongoClient(os.getenv("MONGO_URL"))
+p1 = Player(name="Player1", team =[], inventory = [])
+g1 = Game(player=p1, mongoclient=client, vague = 0)
+g1.launch_game()
+# if __name__ == "__main__":
+# 	main()

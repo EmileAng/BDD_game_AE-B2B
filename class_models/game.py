@@ -18,17 +18,20 @@ class Game():
 
     def launch_game(self):
         # créer la team
+        print("création de la team")
         self.player.create_team(self.mongoclient)
+        print("team créée")
         vague_actuelle = 0
         # récupérer la liste des monstres
         all_monsters_list = self.mongoclient['monsters']
         vague_list = self.mongoclient['vague']
         # tant que la team est en vie
+        print('début boucle infinie')
         while self.player.is_team_alive():
             vague_actuelle += 1
             vague = Vague(vague_actuelle, all_monsters_list, vague_list)
             # composer la team d'ennemis
-            enemy_team = vague.pick_enemies # en réflexion
+            enemy_team = vague.pick_enemies() # en réflexion
             # jouer la vague
             self.vague.play_vague()
             # incrémenter vague

@@ -1,13 +1,17 @@
+from __future__ import annotations
 from typing import List
 from rich.panel import Panel
 from rich.columns import Columns
 from rich.layout import Layout
 from typing import Callable
-from class_models.affichage import Affichage
-from class_models.entities.character import Character
-from class_models.entities.enemy import Enemy
 from class_models.item import Item
 from models import SaveDB, ScoreDB
+from typing import TYPE_CHECKING
+from class_models.affichage import Affichage
+if TYPE_CHECKING:
+	from class_models.entities.character import Character
+	from class_models.entities.enemy import Enemy
+
 OPTIONS_TOUR = ["Attaquer", "Utiliser un objet", "Passer"]
 OPTIONS_ECRAN_TITRE = ["Nouvelle Partie","Charger Partie", "Leaderboard", "Quitter"]
 OPTIONS_GAME_OVER = ["Retour à l'écran titre", "Quitter"]

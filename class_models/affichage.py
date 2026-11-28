@@ -45,6 +45,7 @@ class Affichage:
 		index_actuel = 0
 		with Live(vue(index_actuel), console=cls.console, refresh_per_second=20, transient=True) as live:
 			while True:
+				#print(f"Index actuel: {index_actuel}")
 				touche = readchar.readkey()
 				if touche == readchar.key.UP:
 					index_actuel = (index_actuel - 1) % max_index

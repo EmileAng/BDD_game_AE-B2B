@@ -1,6 +1,6 @@
 
 from class_models.affichage import Affichage
-
+from vues import VueSelectionEquipe
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from class_models.game import Game
@@ -22,16 +22,24 @@ class Player():
         
     def create_team(self, db):
         # récupérer la liste des persos
-        character_list = db['characters']
+        db_character_list = db['characters']
+        found_character_list = db_character_list.find()
+        character_list = []
+        for character in found_character_list:
+            character_list.append(character)
+        # tant que la team n'est pas complète
+        while len(self.team) < 3:
         # afficher l'écran de selection des persos
-        Affichage.
-        # récupérer l'index renvoyé
-        # self.pick_character(index)
-        pass
+            index = Affichage.display_vue(VueSelectionEquipe(self.team, character_list),len(character_list))
+            self.pick_character(index, character_list)
+        
 
-    def pick_character(self, game : 'Game', index : int, ):
+    def pick_character(self, index : int, character_list : list['Character']):
         # ajouter le personnage à la team
-        self.team.append[game.mongoclient[index]]
+        choosen_character = character_list[index]
+        self.team.append(choosen_character)
+        character_list.pop(index)  
+       
         
 
     def is_team_alive(self):

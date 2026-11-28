@@ -5,7 +5,7 @@ from class_models.equipable import Equipable
 
 
 class Character(Entity):
-    def __init__(self, name : str, hp : int, max_hp : int, attack : int, defense : int, equipement :list[Equipable]=None):
+    def __init__(self, name : str, hp : int, max_hp : int, attack : int, defense : int, equipement :list[Equipable]=[]):
 
         super().__init__(name=name, hp = hp, max_hp = max_hp, attack = attack, defense = defense)
         self.equipements = equipement

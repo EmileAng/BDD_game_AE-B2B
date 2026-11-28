@@ -11,8 +11,9 @@ class Vague():
         self.vague = vague
     
     def pick_enemies(self):
+        pass
         # pour chaque enemy dans la liste d'enemies
-        for enemy 
+        # for enemy 
             #si start_number <= index <=end_number
             # ajouter l'ennemi à la team 
         # retourner la team d'ennemis
@@ -25,7 +26,7 @@ class Vague():
         # créer une liste random des monstres choisissables
                 usable_monsters.append(monster)
         # renvoyer la liste  '''
-        return usable_monsters
+        # return usable_monsters
 
     
     def play_vague(self, player : Player):
