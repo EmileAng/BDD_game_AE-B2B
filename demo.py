@@ -52,25 +52,25 @@ excalibur = Equipable(
 inventaire = [potion, elixir, anneau, excalibur]
 
 # ===== Équipe : un perso équipé, un blessé, un KO =====
-guerrier = Character(name="Guerrier", hp=100, max_hp=100, attack=15, defense=10,
+guerrier = Character(_id=1, name="Guerrier", hp=100, max_hp=100, attack=15, defense=10,
                      equipement=[epee, bouclier])
-mage = Character(name="Mage", hp=35, max_hp=80, attack=20, defense=5)
-archer = Character(name="Archer", hp=0, max_hp=90, attack=18, defense=7)
+mage = Character(_id=2, name="Mage", hp=35, max_hp=80, attack=20, defense=5)
+archer = Character(_id=3, name="Archer", hp=0, max_hp=90, attack=18, defense=7)
 team = [guerrier, mage, archer]
 
 personnages_disponibles = [
-	Character(name="Voleur", hp=85, max_hp=85, attack=22, defense=8),
-	Character(name="Paladin", hp=110, max_hp=110, attack=14, defense=12),
-	Character(name="Sorcier", hp=70, max_hp=70, attack=25, defense=3),
-	Character(name="Nécromancien", hp=75, max_hp=75, attack=24, defense=4),
+	Character(_id=4, name="Voleur", hp=85, max_hp=85, attack=22, defense=8),
+	Character(_id=5, name="Paladin", hp=110, max_hp=110, attack=14, defense=12),
+	Character(_id=6, name="Sorcier", hp=70, max_hp=70, attack=25, defense=3),
+	Character(_id=7, name="Nécromancien", hp=75, max_hp=75, attack=24, defense=4),
 ]
 
 # ===== Ennemis =====
-goblin = Enemy(name="Goblin", hp=50, max_hp=50, attack=10, defense=5,
+goblin = Enemy(_id=1,name="Goblin", hp=50, max_hp=50, attack=10, defense=5,
                dropables=[potion, epee])
-orc = Enemy(name="Orc", hp=120, max_hp=120, attack=20, defense=8,
+orc = Enemy(_id = 2, name="Orc", hp=120, max_hp=120, attack=20, defense=8,
             dropables=[epee, bouclier])
-golem = Enemy(name="Golem", hp=250, max_hp=250, attack=30, defense=25,
+golem = Enemy(_id=3, name="Golem", hp=250, max_hp=250, attack=30, defense=25,
               dropables=[anneau])
 ennemis = [goblin, orc, golem]
 

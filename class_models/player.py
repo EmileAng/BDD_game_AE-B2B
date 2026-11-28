@@ -32,6 +32,8 @@ class Player():
         # afficher l'écran de selection des persos
             index = Affichage.display_vue(VueSelectionEquipe(self.team, character_list),len(character_list))
             self.pick_character(index, character_list)
+        self.team = self.convert_team_to_class(self.team)
+        print("Team created:", self.team)
         
 
     def pick_character(self, index : int, character_list : list['Character']):
@@ -40,6 +42,13 @@ class Player():
         self.team.append(choosen_character)
         character_list.pop(index)  
        
+    def convert_team_to_class(self, team):
+        from class_models.entities.character import Character
+        converted_team = []
+        print("Converting team to class...", team)
+        for character_data in team:
+            converted_team.append(Character(**character_data))
+        return converted_team
         
 
     def is_team_alive(self):
