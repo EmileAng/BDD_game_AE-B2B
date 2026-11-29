@@ -26,6 +26,7 @@ class Entity():
         if self.hp <= 0:
             self.hp = 0
 
+
     def heal(self, amount):
         # vérifier si le soin dépasse le maximum de points de vie
         if self.hp + amount > self.max_hp:
@@ -39,6 +40,7 @@ class Entity():
             target.take_damage(damage)
             if target.hp == 0:
                 return f"{self.name} inflige {damage} points de dégâts à {target.name}. {target.name} est vaincu."
+                     
             return f"{self.name} inflige {damage} points de dégâts à {target.name}."
 
     def play_turn(self, targets : list['Entity'], attackers : list['Entity']):

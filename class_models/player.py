@@ -56,6 +56,16 @@ class Player():
                 converted_enemy_team.append(Enemy(**enemy_data, max_hp = current_hp_data))
             print("Converted enemy_team:", converted_enemy_team)
             return converted_enemy_team
+    
+    def convert_item_to_class(self, item_list : list):
+            from class_models.item import Item
+            converted_item_list = []
+            print("Converting item to class...", item_list)
+            for item_data in item_list:
+                print("Processing item data:", item_data)
+                converted_item_list.append(Item(**item_data))
+            print("Converted item list:", converted_item_list)
+            return converted_item_list
         
 
     def is_team_alive(self):

@@ -1,5 +1,7 @@
 from class_models.entities.entity import Entity
 from class_models.item import Item
+from class_models.player import Player 
+import random
 
 
 class Enemy(Entity):
@@ -8,6 +10,14 @@ class Enemy(Entity):
         super().__init__(_id=_id, name=name, hp = hp, max_hp = max_hp, attack = attack, defense = defense)
         self.dropables = dropables
 
-    def drop_loot(self):
-        pass
+    def drop_loot(self, player : Player):
+        for item in self.dropables:
+            print(f"Vérification du drop pour {item.name}")
+            print( item.drop_rate)
+            probability = item.drop_rate*100
+            if random.randint(1, 100) <= probability:
+                print(f"L'ennemi a laissé tomber {item.name}")
+                player.inventory.append(item)
+        # drop si probabilité réussie
+            
 

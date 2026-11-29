@@ -1,3 +1,4 @@
+from class_models.entities.enemy import Enemy
 from class_models.entities.entity import Entity
 from class_models.item import Item
 from class_models.player import Player
@@ -41,27 +42,32 @@ class Character(Entity):
         self._defense = value
     
     def get_equipment(self, item : Item):
-        if item.type == "casque" or item.type == "bouclier" or item.type == "cape" or item.type == "bottes" :
+        if item.item_type == "casque" or item.item_type == "bouclier" or item.item_type == "cape" or item.item_type == "bottes" :
             return True
                 
-    def equipe_item(self, item :Item, player : Player):
+    def equipe_item(self, item :Item, target_index : int, player : Player):
         # si le slot est disponible, on équipe l'objet
-        if self.is_slot_available(item.type):
-            self.equipements.append(item)
-            print(f"{self.name} a équipé {item.name}.")
+        print(f'personnages et equipements: {self.name} - {self.equipements}')
+        if self.is_slot_available(item.item_type):
+            print(f"joueur ciblé {player.team[target_index].name}")
+            player.team[target_index].equipements.append(item)
+            player.inventory.remove(item)
+            print(f"{player.team[target_index].name} a équipé {item.name}.")
+            for character in player.team:
+                print(f"{character.name} - {character.equipements}")
         # sinon on remplace l'objet existant par le nouvel objet
         else:
-            for equiped_item in self.equipements:
-                if equiped_item.type == item.type:
+            for equiped_item in player.team[target_index].equipements:
+                if equiped_item.item_type == item.item_type:
                     equiped = equiped_item
                     # on retire l'objet équipé de la liste d'équipements
-                    self.equipements.remove(equiped)
+                    player.team[target_index].equipements.remove(equiped)
                     # on ajoute le nouvel objet à la liste d'équipements et on le retire de l'inventaire
-                    self.equipements.append(item)
+                    player.team[target_index].equipements.append(item)
                     player.inventory.remove(item)
                     # on ajoute l'ancien objet à l'inventaire du joueur
                     player.inventory.append(equiped)
-                    print(f"{self.name} a équipé {item.name} et a remplacé {equiped.name}. {equiped.name} a été ajouté à l'inventaire de {player.name}.")
+                    print(f"{player.team[target_index].name} a équipé {item.name} et a remplacé {equiped.name}. {equiped.name} a été ajouté à l'inventaire de {player.name}.")
 
                 
                 
@@ -76,7 +82,7 @@ class Character(Entity):
 
     def is_slot_available(self, slot : str):
         for item in self.equipements:
-            if item.type == slot:
+            if item.item_type == slot:
                 print("slot non disponible")
                 return False
         return True
@@ -87,7 +93,7 @@ class Character(Entity):
             return "attaque inéfficace"
         return f"-{projection} HP"
 
-    def play_turn(self, team : list, enemy_team, player : Player):
+    def play_turn(self, team : list['Character'], enemy_team :list[Enemy], player : Player):
         index = Affichage.display_vue(vues.VueTourJoueur(team, self, enemy_team), len(team))
         print(index)
         # si index 0 attaque
@@ -96,15 +102,24 @@ class Character(Entity):
             choosen_option_index = Affichage.display_vue(vues.VueChoixCible(team, self, enemy_team), len(enemy_team))
             event =self.use_attack(enemy_team[choosen_option_index])
             if enemy_team[choosen_option_index].hp == 0:
+                enemy_team[choosen_option_index].drop_loot(player)
                 enemy_team.pop(choosen_option_index)
             Affichage.display_vue(vues.VueInfoTour(team, event, enemy_team))
         # si index 1, vue inventaire    
         if index == 1:
             # vue inventaire
             choosen_item_index = Affichage.display_vue(vues.VueInventaire(player.inventory, team), len(player.inventory))
-            self.equipe_item(item=player.inventory[choosen_item_index], player=player)
-            # ici on pourrait ajouter la logique pour utiliser l'objet choisi
+            # si equipement, on peut l'équiper
+            choosen_target_index = Affichage.display_vue(vues.VueSelectionCibleObjet(player.inventory[choosen_item_index], team), len(team))
+            if self.get_equipment(player.inventory[choosen_item_index]):
+                self.equipe_item(item=player.inventory[choosen_item_index], target_index=choosen_target_index, player=player)
+                # self.play_turn(team, enemy_team, player)
+
+            # si consommable, on peut l'utiliser
         # si index 2 pass
+
+
+
 
 
 

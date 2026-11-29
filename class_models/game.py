@@ -45,7 +45,6 @@ class Game():
                         character.play_turn(self.player.team, enemy_team, self.player)
                 # tour ennemi
                 for enemy in enemy_team:
-                    
                     enemy.play_turn(self.player.team, enemy_team)
 
 
