@@ -68,8 +68,20 @@ class Game():
 
 
     def show_leaderboard(self):
-        pass
-
+        from class_models.scores import Score
+        scores = self.mongoclient['scores']
+        scores = utils.convert_to_list(scores.find())
+        converted_score_list = []
+        for score in scores:
+            converted_score_list.append(Score(**score))
+        Affichage.display_vue(vues.VueLeaderboard(converted_score_list), 1)
+        index = Affichage.display_vue(vues.VueEcranTitre(),3)
+        if index == 0:
+            self.launch_game()
+        if index == 1:
+            self.load_game()
+        if index == 2:
+            self.show_leaderboard()
     def exit(self):
         print("Merci d'avoir joué !")
 

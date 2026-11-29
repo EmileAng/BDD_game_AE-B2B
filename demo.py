@@ -164,6 +164,10 @@ g1 = Game(player=p1, mongoclient=client, vague = 0)
 index = Affichage.display_vue(VueEcranTitre(),3)
 if index == 0:
     g1.launch_game()
+if index == 1:
+    g1.load_game()
+if index == 2:
+    g1.show_leaderboard()
 
 
 if __name__ == "__main__":
