@@ -65,8 +65,16 @@ class Game():
         if index == 1:
             pass
         
-
-
+    def load_game(self):
+        from class_models.saves import Save
+        saves = self.mongoclient['saves']
+        saves = utils.convert_to_list(saves.find())
+        converted_save_list = []
+        for save in saves:
+            converted_save_list.append(Save(**save))
+        print("Converted save list:", converted_save_list)
+        index = Affichage.display_vue(vues.VueChargerSauvegarde(converted_save_list), len(converted_save_list))
+    
     def show_leaderboard(self):
         from class_models.scores import Score
         scores = self.mongoclient['scores']
@@ -75,15 +83,18 @@ class Game():
         for score in scores:
             converted_score_list.append(Score(**score))
         Affichage.display_vue(vues.VueLeaderboard(converted_score_list), 1)
-        index = Affichage.display_vue(vues.VueEcranTitre(),3)
+        index = Affichage.display_vue(vues.VueEcranTitre(),4)
         if index == 0:
             self.launch_game()
         if index == 1:
             self.load_game()
         if index == 2:
             self.show_leaderboard()
+        if index == 3:
+            self.exit()
+
     def exit(self):
-        print("Merci d'avoir joué !")
+        Affichage.display_vue(vues.VueQuitter()) 
 
 
 

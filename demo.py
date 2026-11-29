@@ -161,13 +161,15 @@ def main():
 client : pymongo.MongoClient = pymongo.MongoClient(os.getenv("MONGO_URL"))
 p1 = Player(name="Player1", team =[], inventory = [])
 g1 = Game(player=p1, mongoclient=client, vague = 0)
-index = Affichage.display_vue(VueEcranTitre(),3)
+index = Affichage.display_vue(VueEcranTitre(),4)
 if index == 0:
     g1.launch_game()
 if index == 1:
     g1.load_game()
 if index == 2:
     g1.show_leaderboard()
+if index == 3:
+    g1.exit()
 
 
 if __name__ == "__main__":
