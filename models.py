@@ -24,7 +24,7 @@ class MonsterDB:
     hp: int
     defense: int
     attack: int
-    dropable: List["Item"]
+    dropables: List["Item"]
 
     def __dict__(self):
         return {
@@ -32,7 +32,7 @@ class MonsterDB:
             "hp": self.hp,
             "defense": self.defense,
             "attack": self.attack,
-            "dropable": [item.name for item in self.dropable]
+            "dropables": [item.name for item in self.dropables]
         }
 
 

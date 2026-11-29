@@ -10,13 +10,29 @@ class Vague():
         self.monsters = monsters
         self.vague = vague
     
-    def pick_enemies(self):
-        pass
+    def pick_enemies(self, all_monsters_list):
+        ennemy_team = []
         # pour chaque enemy dans la liste d'enemies
-        # for enemy 
-            #si start_number <= index <=end_number
-            # ajouter l'ennemi à la team 
-        # retourner la team d'ennemis
+        print("Picking enemies for vague:", self.vague)
+        all_monsters_list = Player.convert_enemy_to_class(self, all_monsters_list)
+        needed_monsters_name = []
+        for data in self.vague:
+            print(f"\nstart number {data['start_number']} end number {data['end_number']}")
+            if data['start_number'] <= self.vague_actuelle <= data['end_number']:
+                # récupérer le nom des monstres
+                for monster in data['monsters']:
+                    needed_monsters_name.append(monster['name'])
+                print("\nNeeded monsters for this vague:", needed_monsters_name)
+        for monster in all_monsters_list:
+            if monster.name in needed_monsters_name:
+                print("Selected monster:", monster)
+                ennemy_team.append(monster)
+        return ennemy_team
+
+                
+
+
+        
         
         '''usable_monsters = []
         # pour chaque monstre chaque monstre dans la liste

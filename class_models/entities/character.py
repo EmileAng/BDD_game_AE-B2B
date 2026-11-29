@@ -2,12 +2,13 @@ from class_models.entities.entity import Entity
 from class_models.item import Item
 from class_models.player import Player
 from class_models.equipable import Equipable
-
+from class_models.affichage import Affichage
+from vues import VueInfoTour
 
 class Character(Entity):
-    def __init__(self, _id, name : str, hp : int, max_hp : int, attack : int, defense : int, equipement :list[Equipable]=[]):
+    def __init__(self, _id, name : str, hp : int, max_hp: int, attack : int, defense : int, equipement :list[Equipable]=[]):
 
-        super().__init__(_id=_id, name=name, hp = hp, attack = attack, defense = defense)
+        super().__init__(_id=_id, name=name, hp = hp, max_hp = max_hp, attack = attack, defense = defense)
         self.equipements = equipement
         self._attack = attack
         self._defense = defense
@@ -86,8 +87,11 @@ class Character(Entity):
             return "attaque inéfficace"
         return f"-{projection} HP"
 
-    def play_turn():
-        pass
+    def play_turn(self, team, enemy_team):
+        index = Affichage.display_vue(VueInfoTour(team, "event test", enemy_team), len(team))
+
+
+
 
 # p1 = Player(name="Player1")
 # p1.inventory.append(Item(name="Casque en fer", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))

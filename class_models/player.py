@@ -17,24 +17,17 @@ class Player():
         self.team = []
         self.inventory = []
         
-    
-
-        
     def create_team(self, db):
         # récupérer la liste des persos
         db_character_list = db['characters']
         found_character_list = db_character_list.find()
-        character_list = []
-        for character in found_character_list:
-            character_list.append(character)
-        # tant que la team n'est pas complète
+        print("Found character list:", found_character_list)
+        found_character_list = self.convert_team_to_class(found_character_list)
         while len(self.team) < 3:
-        # afficher l'écran de selection des persos
-            index = Affichage.display_vue(VueSelectionEquipe(self.team, character_list),len(character_list))
-            self.pick_character(index, character_list)
-        self.team = self.convert_team_to_class(self.team)
+            index = Affichage.display_vue(VueSelectionEquipe(self.team, found_character_list), len(found_character_list))
+            self.pick_character(index, found_character_list)
         print("Team created:", self.team)
-        
+
 
     def pick_character(self, index : int, character_list : list['Character']):
         # ajouter le personnage à la team
@@ -47,8 +40,22 @@ class Player():
         converted_team = []
         print("Converting team to class...", team)
         for character_data in team:
-            converted_team.append(Character(**character_data))
+            print("Processing character data:", character_data)
+            current_hp_data = character_data['hp']
+            converted_team.append(Character(**character_data, max_hp = current_hp_data))
+        print("Converted team:", converted_team)
         return converted_team
+
+    def convert_enemy_to_class(self, enemy_list : list):
+            from class_models.entities.enemy import Enemy
+            converted_enemy_team = []
+            print("Converting enemy to class...", enemy_list)
+            for enemy_data in enemy_list:
+                print("Processing enemy data:", enemy_data)
+                current_hp_data = enemy_data['hp']
+                converted_enemy_team.append(Enemy(**enemy_data, max_hp = current_hp_data))
+            print("Converted enemy_team:", converted_enemy_team)
+            return converted_enemy_team
         
 
     def is_team_alive(self):

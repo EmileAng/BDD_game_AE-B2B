@@ -1,6 +1,6 @@
 class Entity():
 
-    def __init__(self, _id, name : str, hp : int, attack : int, defense : int):
+    def __init__(self, _id, name : str, hp : int, max_hp: int, attack : int, defense : int):
         self._id = _id
         self.name = name
         self.hp = hp
