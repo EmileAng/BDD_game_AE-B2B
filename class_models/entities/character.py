@@ -88,17 +88,21 @@ class Character(Entity):
         return f"-{projection} HP"
 
     def play_turn(self, team : list, enemy_team, player : Player):
-        index = Affichage.display_vue(vues.VueTourJoueur(team, self, enemy_team), 3)
+        index = Affichage.display_vue(vues.VueTourJoueur(team, self, enemy_team), len(team))
         print(index)
         # si index 0 attaque
         if index == 0:
             # vue attaque
             choosen_option_index = Affichage.display_vue(vues.VueChoixCible(team, self, enemy_team), len(enemy_team))
-            self.use_attack(enemy_team[choosen_option_index])
+            event =self.use_attack(enemy_team[choosen_option_index])
+            if enemy_team[choosen_option_index].hp == 0:
+                enemy_team.pop(choosen_option_index)
+            Affichage.display_vue(vues.VueInfoTour(team, event, enemy_team))
         # si index 1, vue inventaire    
         if index == 1:
             # vue inventaire
-            choosen_option_index = Affichage.display_vue(vues.VueInventaire(player.inventory, team), len(player.inventory))
+            choosen_item_index = Affichage.display_vue(vues.VueInventaire(player.inventory, team), len(player.inventory))
+            self.equipe_item(item=player.inventory[choosen_item_index], player=player)
             # ici on pourrait ajouter la logique pour utiliser l'objet choisi
         # si index 2 pass
 

@@ -10,7 +10,7 @@ from class_models.consumable import Consumable
 from class_models.affichage import Affichage
 from class_models.entities.character import Character
 from class_models.entities.enemy import Enemy
-# from class_models.item import Item
+from class_models.item import Item
 from class_models.equipable import Equipable
 from class_models.game import Game
 from pymongo import MongoClient
@@ -159,11 +159,14 @@ def main():
 	
 client : pymongo.MongoClient = pymongo.MongoClient(os.getenv("MONGO_URL"))
 p1 = Player(name="Player1", team =[], inventory = [])
+p1.inventory.append(Item(name="Casque en fer", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
+p1.inventory.append(Item(name="Casque en bronze", description=" un casque en bronze", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
+
 g1 = Game(player=p1, mongoclient=client, vague = 0)
 index = Affichage.display_vue(VueEcranTitre(),3)
 if index == 0:
     g1.launch_game()
 
 
-# if __name__ == "__main__":
-# 	main()
+if __name__ == "__main__":
+	main()

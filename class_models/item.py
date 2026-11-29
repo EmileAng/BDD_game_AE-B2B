@@ -5,9 +5,11 @@ class Item():
         self.description = description
         self.drop_rate = drop_rate
         self.rarity = rarity
-        self.type = item_type
+        self.item_type = item_type
         self.stats = stats
+        self.attack = stats.get("attack", 0)
+        self.defense = stats.get("defense", 0)
     
     def __str__(self):
-            return (f"{self.name} | Effets : {self.stats}   Rareté : {self.rarity}" )
+            return (f"{self.name} | Effets : ATK : +{self.attack} DEF : +{self.defense}   Rareté : {self.rarity}" )
     

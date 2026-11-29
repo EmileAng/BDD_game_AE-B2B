@@ -9,8 +9,5 @@ class Enemy(Entity):
         self.dropables = dropables
 
     def drop_loot(self):
-        return self.dropables
+        pass
 
-
-    def play_turn(self):
-        pass 

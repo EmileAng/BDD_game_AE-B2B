@@ -22,6 +22,8 @@ class Game():
         print("création de la team")
         self.player.create_team(self.mongoclient)
         print("team créée")
+        item_list = self.mongoclient['items']
+        item_list = utils.convert_to_list(item_list.find())
         vague_list = self.mongoclient['vagues']
         vague_list = utils.convert_to_list(vague_list.find())
         # récupérer la liste des monstres
@@ -35,12 +37,16 @@ class Game():
             vague = Vague(self.vague, all_monsters_list, vague_list)
             # composer la team d'ennemis
             enemy_team = vague.pick_enemies(all_monsters_list)
-
-            # tour joueur
-            for character in self.player.team:
-                character.play_turn(self.player.team, enemy_team, self.player)
-            # tour ennemi
-            break
+            # Tant que la vague n'est pas terminée
+            while any(enemy.is_alive() for enemy in enemy_team) and self.player.is_team_alive():
+                # tour joueur
+                for character in self.player.team:
+                    if character.is_alive():
+                        character.play_turn(self.player.team, enemy_team, self.player)
+                # tour ennemi
+                for enemy in enemy_team:
+                    
+                    enemy.play_turn(self.player.team, enemy_team)
 
 
     def show_leaderboard(self):
