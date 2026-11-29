@@ -157,11 +157,9 @@ def main():
 		pass
 
 	
+
 client : pymongo.MongoClient = pymongo.MongoClient(os.getenv("MONGO_URL"))
 p1 = Player(name="Player1", team =[], inventory = [])
-p1.inventory.append(Item(name="Casque en fer", description=" un casque en fer", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 4}))
-p1.inventory.append(Item(name="Casque en bronze", description=" un casque en bronze", drop_rate= 5, rarity="commune", item_type="casque",stats={"defense": 15}))
-
 g1 = Game(player=p1, mongoclient=client, vague = 0)
 index = Affichage.display_vue(VueEcranTitre(),3)
 if index == 0:

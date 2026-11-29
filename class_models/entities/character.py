@@ -93,7 +93,7 @@ class Character(Entity):
             return "attaque inéfficace"
         return f"-{projection} HP"
 
-    def play_turn(self, team : list['Character'], enemy_team :list[Enemy], player : Player):
+    def play_turn(self, team : list['Character'], enemy_team :list[Enemy], player : Player, rarity_list:list):
         index = Affichage.display_vue(vues.VueTourJoueur(team, self, enemy_team), len(team))
         print(index)
         # si index 0 attaque
@@ -102,7 +102,7 @@ class Character(Entity):
             choosen_option_index = Affichage.display_vue(vues.VueChoixCible(team, self, enemy_team), len(enemy_team))
             event =self.use_attack(enemy_team[choosen_option_index])
             if enemy_team[choosen_option_index].hp == 0:
-                enemy_team[choosen_option_index].drop_loot(player)
+                enemy_team[choosen_option_index].drop_loot(player, rarity_list)
                 enemy_team.pop(choosen_option_index)
             Affichage.display_vue(vues.VueInfoTour(team, event, enemy_team))
         # si index 1, vue inventaire    

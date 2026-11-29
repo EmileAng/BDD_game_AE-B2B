@@ -36,12 +36,13 @@ class Entity():
 
     def use_attack(self, target : 'Entity'):
         damage = self.attack - target.defense
-        if damage > 0:
-            target.take_damage(damage)
-            if target.hp == 0:
-                return f"{self.name} inflige {damage} points de dégâts à {target.name}. {target.name} est vaincu."
-                     
-            return f"{self.name} inflige {damage} points de dégâts à {target.name}."
+        if damage <= 0:
+            damage = 1
+        target.take_damage(damage)
+        if target.hp == 0:
+            return f"{self.name} inflige {damage} points de dégâts à {target.name}. {target.name} est vaincu."
+                
+        return f"{self.name} inflige {damage} points de dégâts à {target.name}."
 
     def play_turn(self, targets : list['Entity'], attackers : list['Entity']):
         # pour chaque agresseur

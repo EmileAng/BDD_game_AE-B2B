@@ -10,7 +10,7 @@ class Enemy(Entity):
         super().__init__(_id=_id, name=name, hp = hp, max_hp = max_hp, attack = attack, defense = defense)
         self.dropables = dropables
 
-    def drop_loot(self, player : Player):
+    def drop_loot(self, player : Player, rarity :list(dict[str, float])):
         for item in self.dropables:
             print(f"Vérification du drop pour {item.name}")
             print( item.drop_rate)
