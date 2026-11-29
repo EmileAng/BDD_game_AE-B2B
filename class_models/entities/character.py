@@ -3,7 +3,7 @@ from class_models.item import Item
 from class_models.player import Player
 from class_models.equipable import Equipable
 from class_models.affichage import Affichage
-from vues import VueInfoTour
+import vues
 
 class Character(Entity):
     def __init__(self, _id, name : str, hp : int, max_hp: int, attack : int, defense : int, equipement :list[Equipable]=[]):
@@ -87,8 +87,20 @@ class Character(Entity):
             return "attaque inéfficace"
         return f"-{projection} HP"
 
-    def play_turn(self, team, enemy_team):
-        index = Affichage.display_vue(VueInfoTour(team, "event test", enemy_team), len(team))
+    def play_turn(self, team : list, enemy_team, player : Player):
+        index = Affichage.display_vue(vues.VueTourJoueur(team, self, enemy_team), 3)
+        print(index)
+        # si index 0 attaque
+        if index == 0:
+            # vue attaque
+            choosen_option_index = Affichage.display_vue(vues.VueChoixCible(team, self, enemy_team), len(enemy_team))
+            self.use_attack(enemy_team[choosen_option_index])
+        # si index 1, vue inventaire    
+        if index == 1:
+            # vue inventaire
+            choosen_option_index = Affichage.display_vue(vues.VueInventaire(player.inventory, team), len(player.inventory))
+            # ici on pourrait ajouter la logique pour utiliser l'objet choisi
+        # si index 2 pass
 
 
 

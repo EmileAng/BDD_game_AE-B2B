@@ -18,6 +18,8 @@ class Entity():
 
     def take_damage(self, amount: int):
         self.hp -= amount
+        if self.hp <= 0:
+            self.hp = 0
 
     def heal(self, amount):
         # vérifier si le soin dépasse le maximum de points de vie

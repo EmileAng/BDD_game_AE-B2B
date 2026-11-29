@@ -157,9 +157,13 @@ def main():
 		pass
 
 	
-# client : pymongo.MongoClient = pymongo.MongoClient(os.getenv("MONGO_URL"))
-# p1 = Player(name="Player1", team =[], inventory = [])
-# g1 = Game(player=p1, mongoclient=client, vague = 0)
-# g1.launch_game()
-if __name__ == "__main__":
-	main()
+client : pymongo.MongoClient = pymongo.MongoClient(os.getenv("MONGO_URL"))
+p1 = Player(name="Player1", team =[], inventory = [])
+g1 = Game(player=p1, mongoclient=client, vague = 0)
+index = Affichage.display_vue(VueEcranTitre(),3)
+if index == 0:
+    g1.launch_game()
+
+
+# if __name__ == "__main__":
+# 	main()

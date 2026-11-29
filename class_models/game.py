@@ -38,7 +38,7 @@ class Game():
 
             # tour joueur
             for character in self.player.team:
-                character.play_turn(self.player.team, enemy_team)
+                character.play_turn(self.player.team, enemy_team, self.player)
             # tour ennemi
             break
 
