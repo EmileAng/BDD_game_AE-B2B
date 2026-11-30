@@ -6,3 +6,4 @@ class Save:
         self.equipe = equipe
         self.monsters = monsters
         self.inventaire = inventaire
+

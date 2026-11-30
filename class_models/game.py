@@ -60,11 +60,20 @@ class Game():
                     enemy.play_turn(self.player.team, enemy_team)
         index = Affichage.display_vue(vues.VueGameOver(), 2)
         print("Game over, index selected:", index)
+        print(f'Vague atteinte: {self.vague}')
+        self.save_game()
         if index == 0:
             self.launch_game()
         if index == 1:
             pass
-        
+
+    def save_game(self):
+        from class_models.scores.scoresDB import ScoreDB
+        saved_score = ScoreDB(player_name=self.player.name, score=self.vague)
+        saves_collection = self.mongoclient['scores']
+        saves_collection.insert_one(saved_score.__dict__())
+
+
     def load_game(self):
         from class_models.saves import Save
         saves = self.mongoclient['saves']
@@ -76,7 +85,7 @@ class Game():
         index = Affichage.display_vue(vues.VueChargerSauvegarde(converted_save_list), len(converted_save_list))
     
     def show_leaderboard(self):
-        from class_models.scores import Score
+        from class_models.scores.scores import Score
         scores = self.mongoclient['scores']
         scores = utils.convert_to_list(scores.find())
         converted_score_list = []
