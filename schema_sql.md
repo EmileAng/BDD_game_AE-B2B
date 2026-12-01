@@ -6,8 +6,8 @@
 - [Table Structure](#table-structure)
 	- [characters](#characters)
 	- [monsters](#monsters)
-	- [vagues](#vagues)
-	- [monstres_vague](#monstres_vague)
+	- [waves](#waves)
+	- [wave_monster](#wave_monster)
 	- [saves](#saves)
 	- [equipe_joueur_save](#equipe_joueur_save)
 	- [characters_save](#characters_save)
@@ -55,7 +55,7 @@
 | **id_dropables** | INTEGER      | null                           |                               |      | 
 
 
-### vagues
+### waves
 
 | Name             | Type    | Settings                       | References                  | Note |
 | ---------------- | ------- | ------------------------------ | --------------------------- | ---- |
@@ -64,13 +64,13 @@
 | **end_number**   | INTEGER | null                           |                             |      | 
 
 
-### monstres_vague
+### wave_monster
 
 | Name           | Type    | Settings                       | References | Note |
 | -------------- | ------- | ------------------------------ | ---------- | ---- |
 | **id**         | INTEGER | 🔑 PK, not null, autoincrement |            |      |
-| **id_vague**   | INTEGER | null                           |            |      |
-| **id_monstre** | INTEGER | null                           |            |      | 
+| **id_wave**    | INTEGER | null                           |            |      |
+| **id_monster** | INTEGER | null                           |            |      | 
 
 
 ### saves
@@ -216,8 +216,8 @@
 
 ## Relationships
 
-- **vagues to monstres_vague**: one_to_one
-- **monsters to monstres_vague**: many_to_one
+- **waves to wave_monster**: one_to_one
+- **monsters to wave_monster**: many_to_one
 - **saves to equipe_joueur_save**: one_to_one
 - **equipe_joueur_save to characters_save**: one_to_many
 - **equipement_save to characters_save**: one_to_one
@@ -233,8 +233,8 @@
 
 ```mermaid
 erDiagram
-	vagues ||--|| monstres_vague : references
-	monsters }o--|| monstres_vague : references
+	waves ||--|| wave_monster : references
+	monsters }o--|| wave_monster : references
 	saves ||--|| equipe_joueur_save : references
 	equipe_joueur_save ||--o{ characters_save : references
 	equipement_save ||--|| characters_save : references
@@ -262,16 +262,16 @@ erDiagram
 		INTEGER id_dropables
 	}
 
-	vagues {
+	waves {
 		INTEGER id
 		INTEGER start_number
 		INTEGER end_number
 	}
 
-	monstres_vague {
+	wave_monster {
 		INTEGER id
-		INTEGER id_vague
-		INTEGER id_monstre
+		INTEGER id_wave
+		INTEGER id_monster
 	}
 
 	saves {
