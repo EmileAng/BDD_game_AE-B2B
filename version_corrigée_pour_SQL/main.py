@@ -5,12 +5,15 @@ from pymongo import MongoClient
 from affichage import Affichage
 from game_classes import Game, Player, Vague
 from vues import OPTIONS_ECRAN_TITRE, VueEcranTitre
+import sqlite3
 
+
+conn = sqlite3.connect('db.db')
+cursor = conn.cursor()
 
 def main():
     client = MongoClient(os.getenv("MONGO_URL"))
-    db = client["game_db"]
-    game = Game(Player("Joueur", 0, [], []), db, Vague(1, [], db))
+    game = Game(Player("Joueur", 0, [], []), cursor, Vague(1, [], cursor))
 
     try:
         while True:

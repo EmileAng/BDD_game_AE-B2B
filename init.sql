@@ -166,11 +166,18 @@ CREATE TABLE IF NOT EXISTS "dropables" (
 );
 
 -- Static game data
+
 INSERT OR IGNORE INTO "characters" ("id", "name", "hp", "defense", "attack") VALUES
 	(1, 'Chevalier', 120, 20, 30),
 	(2, 'Mage', 80, 10, 45),
 	(3, 'Archer', 90, 15, 35),
-	(4, 'Guerrier', 110, 25, 28);
+	(4, 'Guerrier', 110, 25, 28),
+	(5, 'Assassin', 85, 12, 42),
+	(6, 'Paladin', 130, 30, 25),
+	(7, 'Druide', 100, 18, 32),
+	(8, 'Berserker', 105, 10, 48),
+	(9, 'Prêtresse', 95, 14, 38),
+	(10, 'Moine', 100, 22, 34);
 
 INSERT OR IGNORE INTO "rarities" ("id", "name", "drop_rate") VALUES
 	(1, 'Commun', 0.60),
@@ -235,5 +242,7 @@ INSERT OR IGNORE INTO "scores" ("id", "player_name", "score") VALUES
 	(1, 'Alice', 1250),
 	(2, 'Bob', 980),
 	(3, 'Charlie', 760);
+
+	
 
 
