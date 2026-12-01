@@ -22,6 +22,7 @@
 	- [item_effect](#item_effect)
 	- [effects](#effects)
 	- [difficulty](#difficulty)
+	- [dropables](#dropables)
 - [Relationships](#relationships)
 - [Database Diagram](#database-diagram)
 
@@ -45,12 +46,13 @@
 
 ### monsters
 
-| Name        | Type         | Settings                       | References                    | Note |
-| ----------- | ------------ | ------------------------------ | ----------------------------- | ---- |
-| **id**      | INTEGER      | 🔑 PK, not null, autoincrement | fk_monsters_id_monstres_vague |      |
-| **name**    | VARCHAR(255) | null                           |                               |      |
-| **defense** | INTEGER      | null                           |                               |      |
-| **attack**  | INTEGER      | null                           |                               |      | 
+| Name             | Type         | Settings                       | References                    | Note |
+| ---------------- | ------------ | ------------------------------ | ----------------------------- | ---- |
+| **id**           | INTEGER      | 🔑 PK, not null, autoincrement | fk_monsters_id_monstres_vague |      |
+| **name**         | VARCHAR(255) | null                           |                               |      |
+| **defense**      | INTEGER      | null                           |                               |      |
+| **attack**       | INTEGER      | null                           |                               |      |
+| **id_dropables** | INTEGER      | null                           |                               |      | 
 
 
 ### vagues
@@ -169,7 +171,7 @@
 | -------------- | ------------ | ------------------------------ | ------------------------------- | ---- |
 | **id**         | INTEGER      | 🔑 PK, not null, autoincrement |                                 |      |
 | **name**       | VARCHAR(255) | null                           |                                 |      |
-| **id_rarity**  | INTEGER      | null                           | fk_items_id_rarity_rarities     |      |
+| **rarity**     | VARCHAR(255) | null                           |                                 |      |
 | **item_type**  | VARCHAR(255) | null                           |                                 |      |
 | **id_effects** | INTEGER      | null                           | fk_items_id_effects_item_effect |      |
 | **consumable** | BOOLEAN      | null                           |                                 |      | 
@@ -204,10 +206,18 @@
 | **item_multiplier**    | REAL    | null                           |            |      | 
 
 
+### dropables
+
+| Name     | Type         | Settings                       | References               | Note |
+| -------- | ------------ | ------------------------------ | ------------------------ | ---- |
+| **id**   | INTEGER      | 🔑 PK, not null, autoincrement | fk_dropables_id_monsters |      |
+| **name** | VARCHAR(255) | null                           |                          |      | 
+
+
 ## Relationships
 
-- **vagues to monstres_vague**: one_to_many
-- **monsters to monstres_vague**: one_to_many
+- **vagues to monstres_vague**: one_to_one
+- **monsters to monstres_vague**: many_to_one
 - **saves to equipe_joueur_save**: one_to_one
 - **equipe_joueur_save to characters_save**: one_to_many
 - **equipement_save to characters_save**: one_to_one
@@ -215,16 +225,16 @@
 - **monstre_save to equipe_monstre_save**: many_to_one
 - **inventaire_save to saves**: one_to_one
 - **item_save to inventaire_save**: many_to_one
-- **items to rarities**: many_to_one
 - **items to item_effect**: one_to_many
 - **effects to item_effect**: one_to_many
+- **dropables to monsters**: many_to_one
 
 ## Database Diagram
 
 ```mermaid
 erDiagram
-	vagues ||--o{ monstres_vague : references
-	monsters ||--o{ monstres_vague : references
+	vagues ||--|| monstres_vague : references
+	monsters }o--|| monstres_vague : references
 	saves ||--|| equipe_joueur_save : references
 	equipe_joueur_save ||--o{ characters_save : references
 	equipement_save ||--|| characters_save : references
@@ -232,9 +242,9 @@ erDiagram
 	monstre_save }o--|| equipe_monstre_save : references
 	inventaire_save ||--|| saves : references
 	item_save }o--|| inventaire_save : references
-	items }o--|| rarities : references
 	items ||--o{ item_effect : references
 	effects ||--o{ item_effect : references
+	dropables }o--|| monsters : references
 
 	characters {
 		INTEGER id
@@ -249,6 +259,7 @@ erDiagram
 		VARCHAR(255) name
 		INTEGER defense
 		INTEGER attack
+		INTEGER id_dropables
 	}
 
 	vagues {
@@ -328,7 +339,7 @@ erDiagram
 	items {
 		INTEGER id
 		VARCHAR(255) name
-		INTEGER id_rarity
+		VARCHAR(255) rarity
 		VARCHAR(255) item_type
 		INTEGER id_effects
 		BOOLEAN consumable
@@ -352,5 +363,10 @@ erDiagram
 		REAL attack_multiplier
 		REAL defense_multiplier
 		REAL item_multiplier
+	}
+
+	dropables {
+		INTEGER id
+		VARCHAR(255) name
 	}
 ```
