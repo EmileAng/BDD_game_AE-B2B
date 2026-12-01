@@ -1,0 +1,356 @@
+# Untitled Diagram documentation
+## Summary
+
+- [Introduction](#introduction)
+- [Database Type](#database-type)
+- [Table Structure](#table-structure)
+	- [characters](#characters)
+	- [monsters](#monsters)
+	- [vagues](#vagues)
+	- [monstres_vague](#monstres_vague)
+	- [saves](#saves)
+	- [equipe_joueur_save](#equipe_joueur_save)
+	- [characters_save](#characters_save)
+	- [equipement_save](#equipement_save)
+	- [equipe_monstre_save](#equipe_monstre_save)
+	- [monstre_save](#monstre_save)
+	- [inventaire_save](#inventaire_save)
+	- [item_save](#item_save)
+	- [scores](#scores)
+	- [rarities](#rarities)
+	- [items](#items)
+	- [item_effect](#item_effect)
+	- [effects](#effects)
+	- [difficulty](#difficulty)
+- [Relationships](#relationships)
+- [Database Diagram](#database-diagram)
+
+## Introduction
+
+## Database type
+
+- **Database system:** SQLite
+## Table structure
+
+### characters
+
+| Name        | Type         | Settings                       | References | Note |
+| ----------- | ------------ | ------------------------------ | ---------- | ---- |
+| **id**      | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
+| **name**    | VARCHAR(255) | null                           |            |      |
+| **hp**      | INTEGER      | null                           |            |      |
+| **defense** | INTEGER      | null                           |            |      |
+| **attack**  | INTEGER      | null                           |            |      | 
+
+
+### monsters
+
+| Name        | Type         | Settings                       | References                    | Note |
+| ----------- | ------------ | ------------------------------ | ----------------------------- | ---- |
+| **id**      | INTEGER      | 🔑 PK, not null, autoincrement | fk_monsters_id_monstres_vague |      |
+| **name**    | VARCHAR(255) | null                           |                               |      |
+| **defense** | INTEGER      | null                           |                               |      |
+| **attack**  | INTEGER      | null                           |                               |      | 
+
+
+### vagues
+
+| Name             | Type    | Settings                       | References                  | Note |
+| ---------------- | ------- | ------------------------------ | --------------------------- | ---- |
+| **id**           | INTEGER | 🔑 PK, not null, autoincrement | fk_vagues_id_monstres_vague |      |
+| **start_number** | INTEGER | null                           |                             |      |
+| **end_number**   | INTEGER | null                           |                             |      | 
+
+
+### monstres_vague
+
+| Name           | Type    | Settings                       | References | Note |
+| -------------- | ------- | ------------------------------ | ---------- | ---- |
+| **id**         | INTEGER | 🔑 PK, not null, autoincrement |            |      |
+| **id_vague**   | INTEGER | null                           |            |      |
+| **id_monstre** | INTEGER | null                           |            |      | 
+
+
+### saves
+
+| Name               | Type         | Settings                       | References                                  | Note |
+| ------------------ | ------------ | ------------------------------ | ------------------------------------------- | ---- |
+| **id**             | INTEGER      | 🔑 PK, not null, autoincrement |                                             |      |
+| **player_name**    | VARCHAR(255) | null                           |                                             |      |
+| **score**          | INTEGER      | null                           |                                             |      |
+| **vague_actuelle** | INTEGER      | null                           |                                             |      |
+| **id_equipe**      | INTEGER      | null                           | fk_saves_id_equipe_equipe_joueur            |      |
+| **id_monstres**    | INTEGER      | null                           | fk_saves_id_monstres_id_equipe_monstre_save |      |
+| **id_inventaire**  | INTEGER      | null                           |                                             |      | 
+
+
+### equipe_joueur_save
+
+| Name                  | Type    | Settings                       | References                                | Note |
+| --------------------- | ------- | ------------------------------ | ----------------------------------------- | ---- |
+| **id**                | INTEGER | 🔑 PK, not null, autoincrement |                                           |      |
+| **id_character_save** | INTEGER | null                           | fk_equipe_joueur_id_characters_characters |      | 
+
+
+### characters_save
+
+| Name               | Type         | Settings                       | References | Note |
+| ------------------ | ------------ | ------------------------------ | ---------- | ---- |
+| **id**             | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
+| **name**           | VARCHAR(255) | null                           |            |      |
+| **defense**        | INTEGER      | null                           |            |      |
+| **attack**         | INTEGER      | null                           |            |      |
+| **id_equipements** | INTEGER      | null                           |            |      | 
+
+
+### equipement_save
+
+| Name          | Type         | Settings                       | References                            | Note |
+| ------------- | ------------ | ------------------------------ | ------------------------------------- | ---- |
+| **id**        | INTEGER      | 🔑 PK, not null, autoincrement | fk_equipement_save_id_characters_save |      |
+| **item_name** | VARCHAR(255) | null                           |                                       |      | 
+
+
+### equipe_monstre_save
+
+| Name                | Type    | Settings                       | References | Note |
+| ------------------- | ------- | ------------------------------ | ---------- | ---- |
+| **id**              | INTEGER | 🔑 PK, not null, autoincrement |            |      |
+| **id_monstre_save** | INTEGER | null                           |            |      | 
+
+
+### monstre_save
+
+| Name        | Type         | Settings                       | References                                | Note |
+| ----------- | ------------ | ------------------------------ | ----------------------------------------- | ---- |
+| **id**      | INTEGER      | 🔑 PK, not null, autoincrement | fk_monstre_save_id_id_equipe_monstre_save |      |
+| **name**    | VARCHAR(255) | null                           |                                           |      |
+| **defense** | INTEGER      | null                           |                                           |      |
+| **attack**  | INTEGER      | null                           |                                           |      | 
+
+
+### inventaire_save
+
+| Name        | Type    | Settings                       | References                  | Note |
+| ----------- | ------- | ------------------------------ | --------------------------- | ---- |
+| **id**      | INTEGER | 🔑 PK, not null, autoincrement | fk_inventaire_save_id_saves |      |
+| **id_item** | INTEGER | null                           |                             |      | 
+
+
+### item_save
+
+| Name     | Type         | Settings                       | References                      | Note |
+| -------- | ------------ | ------------------------------ | ------------------------------- | ---- |
+| **id**   | INTEGER      | 🔑 PK, not null, autoincrement | fk_item_save_id_inventaire_save |      |
+| **name** | VARCHAR(255) | null                           |                                 |      | 
+
+
+### scores
+
+| Name            | Type         | Settings                       | References | Note |
+| --------------- | ------------ | ------------------------------ | ---------- | ---- |
+| **id**          | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
+| **player_name** | VARCHAR(255) | null                           |            |      |
+| **score**       | INTEGER      | null                           |            |      | 
+
+
+### rarities
+
+| Name          | Type         | Settings                       | References | Note |
+| ------------- | ------------ | ------------------------------ | ---------- | ---- |
+| **id**        | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
+| **name**      | VARCHAR(255) | null                           |            |      |
+| **drop_rate** | REAL         | null                           |            |      | 
+
+
+### items
+
+| Name           | Type         | Settings                       | References                      | Note |
+| -------------- | ------------ | ------------------------------ | ------------------------------- | ---- |
+| **id**         | INTEGER      | 🔑 PK, not null, autoincrement |                                 |      |
+| **name**       | VARCHAR(255) | null                           |                                 |      |
+| **id_rarity**  | INTEGER      | null                           | fk_items_id_rarity_rarities     |      |
+| **item_type**  | VARCHAR(255) | null                           |                                 |      |
+| **id_effects** | INTEGER      | null                           | fk_items_id_effects_item_effect |      |
+| **consumable** | BOOLEAN      | null                           |                                 |      | 
+
+
+### item_effect
+
+| Name          | Type    | Settings                       | References | Note |
+| ------------- | ------- | ------------------------------ | ---------- | ---- |
+| **id**        | INTEGER | 🔑 PK, not null, autoincrement |            |      |
+| **id_effect** | INTEGER | null                           |            |      | 
+
+
+### effects
+
+| Name      | Type         | Settings                       | References                | Note |
+| --------- | ------------ | ------------------------------ | ------------------------- | ---- |
+| **id**    | INTEGER      | 🔑 PK, not null, autoincrement | fk_effects_id_item_effect |      |
+| **name**  | VARCHAR(255) | null                           |                           |      |
+| **value** | INTEGER      | null                           |                           |      | 
+
+
+### difficulty
+
+| Name                   | Type    | Settings                       | References | Note |
+| ---------------------- | ------- | ------------------------------ | ---------- | ---- |
+| **id**                 | INTEGER | 🔑 PK, not null, autoincrement |            |      |
+| **lap**                | INTEGER | null                           |            |      |
+| **health_multiplier**  | REAL    | null                           |            |      |
+| **attack_multiplier**  | REAL    | null                           |            |      |
+| **defense_multiplier** | REAL    | null                           |            |      |
+| **item_multiplier**    | REAL    | null                           |            |      | 
+
+
+## Relationships
+
+- **vagues to monstres_vague**: one_to_many
+- **monsters to monstres_vague**: one_to_many
+- **saves to equipe_joueur_save**: one_to_one
+- **equipe_joueur_save to characters_save**: one_to_many
+- **equipement_save to characters_save**: one_to_one
+- **saves to equipe_monstre_save**: one_to_one
+- **monstre_save to equipe_monstre_save**: many_to_one
+- **inventaire_save to saves**: one_to_one
+- **item_save to inventaire_save**: many_to_one
+- **items to rarities**: many_to_one
+- **items to item_effect**: one_to_many
+- **effects to item_effect**: one_to_many
+
+## Database Diagram
+
+```mermaid
+erDiagram
+	vagues ||--o{ monstres_vague : references
+	monsters ||--o{ monstres_vague : references
+	saves ||--|| equipe_joueur_save : references
+	equipe_joueur_save ||--o{ characters_save : references
+	equipement_save ||--|| characters_save : references
+	saves ||--|| equipe_monstre_save : references
+	monstre_save }o--|| equipe_monstre_save : references
+	inventaire_save ||--|| saves : references
+	item_save }o--|| inventaire_save : references
+	items }o--|| rarities : references
+	items ||--o{ item_effect : references
+	effects ||--o{ item_effect : references
+
+	characters {
+		INTEGER id
+		VARCHAR(255) name
+		INTEGER hp
+		INTEGER defense
+		INTEGER attack
+	}
+
+	monsters {
+		INTEGER id
+		VARCHAR(255) name
+		INTEGER defense
+		INTEGER attack
+	}
+
+	vagues {
+		INTEGER id
+		INTEGER start_number
+		INTEGER end_number
+	}
+
+	monstres_vague {
+		INTEGER id
+		INTEGER id_vague
+		INTEGER id_monstre
+	}
+
+	saves {
+		INTEGER id
+		VARCHAR(255) player_name
+		INTEGER score
+		INTEGER vague_actuelle
+		INTEGER id_equipe
+		INTEGER id_monstres
+		INTEGER id_inventaire
+	}
+
+	equipe_joueur_save {
+		INTEGER id
+		INTEGER id_character_save
+	}
+
+	characters_save {
+		INTEGER id
+		VARCHAR(255) name
+		INTEGER defense
+		INTEGER attack
+		INTEGER id_equipements
+	}
+
+	equipement_save {
+		INTEGER id
+		VARCHAR(255) item_name
+	}
+
+	equipe_monstre_save {
+		INTEGER id
+		INTEGER id_monstre_save
+	}
+
+	monstre_save {
+		INTEGER id
+		VARCHAR(255) name
+		INTEGER defense
+		INTEGER attack
+	}
+
+	inventaire_save {
+		INTEGER id
+		INTEGER id_item
+	}
+
+	item_save {
+		INTEGER id
+		VARCHAR(255) name
+	}
+
+	scores {
+		INTEGER id
+		VARCHAR(255) player_name
+		INTEGER score
+	}
+
+	rarities {
+		INTEGER id
+		VARCHAR(255) name
+		REAL drop_rate
+	}
+
+	items {
+		INTEGER id
+		VARCHAR(255) name
+		INTEGER id_rarity
+		VARCHAR(255) item_type
+		INTEGER id_effects
+		BOOLEAN consumable
+	}
+
+	item_effect {
+		INTEGER id
+		INTEGER id_effect
+	}
+
+	effects {
+		INTEGER id
+		VARCHAR(255) name
+		INTEGER value
+	}
+
+	difficulty {
+		INTEGER id
+		INTEGER lap
+		REAL health_multiplier
+		REAL attack_multiplier
+		REAL defense_multiplier
+		REAL item_multiplier
+	}
+```
