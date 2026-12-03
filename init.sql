@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS "characters" (
 CREATE TABLE IF NOT EXISTS "monsters" (
 	"id" INTEGER NOT NULL,
 	"name" VARCHAR,
+	"hp" INTEGER,
 	"defense" INTEGER,
 	"attack" INTEGER,
 	"id_dropables" INTEGER,
@@ -83,8 +84,7 @@ CREATE TABLE IF NOT EXISTS "equipe_monstre_save" (
 CREATE TABLE IF NOT EXISTS "monstre_save" (
 	"id" INTEGER NOT NULL,
 	"name" VARCHAR,
-	"defense" INTEGER,
-	"attack" INTEGER,
+	"hp" INTEGER,
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("id") REFERENCES "equipe_monstre_save"("id_monstre_save")
 	ON UPDATE NO ACTION ON DELETE NO ACTION
@@ -167,6 +167,64 @@ CREATE TABLE IF NOT EXISTS "dropables" (
 
 -- Static game data
 
+INSERT OR IGNORE INTO "characters_save" ("id", "name", "defense", "attack", "id_equipements") VALUES
+	(1, 'Chevalier', 20, 30, 1),
+	(2, 'Mage', 10, 45, 2),
+	(3, 'Archer', 15, 35, 3),
+	(4, 'Guerrier', 25, 28, 4),
+	(5, 'Paladin', 30, 25, 5),
+	(6, 'Assassin', 12, 42, 6);
+
+INSERT OR IGNORE INTO "equipement_save" ("id", "item_name") VALUES
+	(1, 'Epee longue'),
+	(2, 'Anneau de puissance'),
+	(3, 'Amulette de vie'),
+	(4, 'Bouclier robuste'),
+	(5, 'Bouclier robuste'),
+	(6, 'Anneau de puissance');
+
+INSERT OR IGNORE INTO "equipe_joueur_save" ("id", "id_character_save") VALUES
+	(1, 1),
+	(1, 2),
+	(2, 3),
+	(2, 4),
+	(3, 5),
+	(3, 6);
+
+INSERT OR IGNORE INTO "monstre_save" ("id", "name", "hp") VALUES
+	(1, 'Slime', 30),
+	(2, 'Gobelin', 50),
+	(3, 'Squelette', 70),
+	(4, 'Orc', 120),
+	(5, 'Dragon', 300);
+
+INSERT OR IGNORE INTO "equipe_monstre_save" ("id", "id_monstre_save") VALUES
+	(1, 1),
+	(1, 2),
+	(2, 2),
+	(2, 3),
+	(3, 4),
+	(3, 5);
+
+INSERT OR IGNORE INTO "item_save" ("id", "name") VALUES
+	(1, 'Potion de soin'),
+	(2, 'Pieces'),
+	(3, 'Epee longue'),
+	(4, 'Amulette de vie'),
+	(5, 'Bouclier robuste');
+
+INSERT OR IGNORE INTO "inventaire_save" ("id", "id_item") VALUES
+	(1, 1),
+	(1, 3),
+	(2, 1),
+	(2, 4),
+	(3, 2),
+	(3, 5);
+
+INSERT OR IGNORE INTO "saves" ("id", "player_name", "score", "vague_actuelle", "id_equipe", "id_monstres", "id_inventaire") VALUES
+	(1, 'Alice', 1250, 4, 1, 1, 1),
+	(2, 'Bob', 980, 3, 2, 2, 2),
+	(3, 'Charlie', 760, 2, 3, 3, 3);
 
 INSERT OR IGNORE INTO "characters" ("id", "name", "hp", "defense", "attack") VALUES
 	(1, 'Chevalier', 120, 20, 30),
@@ -211,12 +269,12 @@ INSERT OR IGNORE INTO "dropables" ("id", "name") VALUES
 	(3, 'Epee longue'),
 	(4, 'Amulette de vie');
 
-INSERT OR IGNORE INTO "monsters" ("id", "name", "defense", "attack", "id_dropables") VALUES
-	(1, 'Slime', 5, 8, 1),
-	(2, 'Gobelin', 12, 18, 2),
-	(3, 'Squelette', 15, 22, 3),
-	(4, 'Orc', 25, 30, 2),
-	(5, 'Dragon', 50, 55, 4);
+INSERT OR IGNORE INTO "monsters" ("id", "name", "hp", "defense", "attack", "id_dropables") VALUES
+	(1, 'Slime', 30, 5, 8, 1),
+	(2, 'Gobelin', 50, 12, 18, 2),
+	(3, 'Squelette', 70, 15, 22, 3),
+	(4, 'Orc', 120, 25, 30, 2),
+	(5, 'Dragon', 300, 50, 55, 4);
 
 INSERT OR IGNORE INTO "waves" ("id", "start_number", "end_number") VALUES
 	(1, 1, 3),

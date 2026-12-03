@@ -50,6 +50,7 @@
 | ---------------- | ------------ | ------------------------------ | ----------------------------- | ---- |
 | **id**           | INTEGER      | 🔑 PK, not null, autoincrement | fk_monsters_id_monstres_vague |      |
 | **name**         | VARCHAR(255) | null                           |                               |      |
+| **hp**           | INTEGER      | null                           |                               |      |
 | **defense**      | INTEGER      | null                           |                               |      |
 | **attack**       | INTEGER      | null                           |                               |      |
 | **id_dropables** | INTEGER      | null                           |                               |      | 
@@ -123,12 +124,11 @@
 
 ### monstre_save
 
-| Name        | Type         | Settings                       | References                                | Note |
-| ----------- | ------------ | ------------------------------ | ----------------------------------------- | ---- |
-| **id**      | INTEGER      | 🔑 PK, not null, autoincrement | fk_monstre_save_id_id_equipe_monstre_save |      |
-| **name**    | VARCHAR(255) | null                           |                                           |      |
-| **defense** | INTEGER      | null                           |                                           |      |
-| **attack**  | INTEGER      | null                           |                                           |      | 
+| Name     | Type         | Settings                       | References                                | Note |
+| -------- | ------------ | ------------------------------ | ----------------------------------------- | ---- |
+| **id**   | INTEGER      | 🔑 PK, not null, autoincrement | fk_monstre_save_id_id_equipe_monstre_save |      |
+| **name** | VARCHAR(255) | null                           |                                           |      |
+| **hp**   | INTEGER      | null                           |                                           |      | 
 
 
 ### inventaire_save
@@ -257,6 +257,7 @@ erDiagram
 	monsters {
 		INTEGER id
 		VARCHAR(255) name
+		INTEGER hp
 		INTEGER defense
 		INTEGER attack
 		INTEGER id_dropables
@@ -310,8 +311,7 @@ erDiagram
 	monstre_save {
 		INTEGER id
 		VARCHAR(255) name
-		INTEGER defense
-		INTEGER attack
+		INTEGER hp
 	}
 
 	inventaire_save {
