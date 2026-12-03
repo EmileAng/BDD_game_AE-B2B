@@ -252,6 +252,15 @@ class Item:
 
     @classmethod
     def get_from_name(cls, db, name: str) -> "Item":
+        db.execute("""SELECT name, item_type, rarity, effects.name, effects.value
+        FROM items
+        JOIN item_effects 
+        ON items.id_effects = item_effects.id
+        JOIN effects
+        ON item_effects.id_effect = effects.id
+        WHERE items.name = ?""", (name,))
+        item_data = db.fetchone()
+        print(f"Item data fetched from SQL: {item_data}")
         item_data = db["items"].find_one({"name": name})
         if item_data is None:
             raise ValueError(f"Item inconnu : {name}")
@@ -297,11 +306,30 @@ class VagueDB:
 
     @classmethod
     def get_wave(cls, db, vague_bornee: int) -> Dict[str, Any]:
-        wave = db["vagues"].find_one({"start_number": {"$lte": vague_bornee},
-                                      "end_number": {"$gte": vague_bornee}})
+        db.execute("""SELECT monsters.name, monsters.attack, monsters.defense, dropables.name
+        FROM waves
+        JOIN wave_monster 
+        ON waves.id = wave_monster.id_wave
+        JOIN monsters 
+        ON wave_monster.id_monster = monsters.id
+        JOIN dropables
+        ON monsters.id_dropables = dropables.id
+        WHERE start_number <=  ? AND end_number >= ?""", (vague_bornee, vague_bornee))
+        wave = db.fetchall()
+        monsters_dict = {"monsters": []}
+        print(f"Wave fetched from DB: {wave}")
         if wave is None:
             raise ValueError(f"Aucune vague trouvée pour le numéro {vague_bornee}")
-        return wave
+        for mon in wave:
+            print(f"monster: {mon}")
+            monsters_dict["monsters"].append({
+            "name": mon[0],
+            "attack": mon[1],
+            "defense": mon[2],
+            "dropable": mon[3]
+        })
+        print(f"Monsters dict: {monsters_dict}")
+        return monsters_dict
 
     @classmethod
     def get_enemies(cls, db, vague_bornee: int, lap: int) -> List["Enemy"]:
@@ -313,12 +341,13 @@ class VagueDB:
 
     @classmethod
     def _get_max_wave(cls, db) -> int:
-        max_wave_record = db["vagues"].find_one(sort=[("end_number", -1)])
+        # trouver la vague avec le plus grand numéro de fin pour déterminer le nombre maximum de vagues
+        db.execute("SELECT MAX(end_number) FROM waves")
+        max_wave_record = db.fetchone()
         if max_wave_record is None:
             raise ValueError(
                 "Impossible de déterminer le nombre maximum de vagues")
-        return max_wave_record.get("end_number", 1)
-
+        return int(max_wave_record[0])
 
 @dataclass
 class Difficulty:
@@ -339,20 +368,23 @@ class Difficulty:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Difficulty":
+        lap, health_multiplier, attack_multiplier, defense_multiplier, item_multiplier = data
         return cls(
-            lap=data["lap"],
-            health_multiplier=data["health_multiplier"],
-            attack_multiplier=data["attack_multiplier"],
-            defense_multiplier=data["defense_multiplier"],
-            item_multiplier=data["item_multiplier"]
+            lap=lap,
+            health_multiplier=health_multiplier,
+            attack_multiplier=attack_multiplier,
+            defense_multiplier=defense_multiplier,
+            item_multiplier=item_multiplier
         )
 
     @classmethod
     def get_difficulty(cls, db, lap: int) -> "Difficulty":
-        diff_record = db["difficulty"].find_one({"lap": lap})
+        db.execute("SELECT lap, health_multiplier, attack_multiplier, defense_multiplier, item_multiplier FROM difficulty WHERE lap = ?", (lap,))
+        diff_record = db.fetchone()
         if diff_record is None:
-            # Au-delà du dernier lap défini, on garde la difficulté maximale
-            diff_record = db["difficulty"].find_one(sort=[("lap", -1)])
+            # Au-delà du dernier lap défini, on garde la difficulté maximale   
+            db.execute("SELECT lap, health_multiplier, attack_multiplier, defense_multiplier, item_multiplier FROM difficulty ORDER BY lap DESC LIMIT 1")
+            diff_record = db.fetchone()
         if diff_record is None:
             raise ValueError(
                 f"Impossible de trouver la difficulté pour le LAP {lap}")

@@ -314,6 +314,8 @@ class Vague:
         self.save_requested = False
 
     def PickEnemies(self) -> None:
+        # Récupère la vague actuelle depuis la base de données
+       
         vague = VagueDB.find_wave_number(self.db, self.vague_actuelle)
         lap = self.GetDifficulty()
         possible_monsters = VagueDB.get_enemies(self.db, vague, lap)

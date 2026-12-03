@@ -9,11 +9,11 @@ import sqlite3
 
 
 conn = sqlite3.connect('db.db')
-cursor = conn.cursor()
+db = conn.cursor()
 
 def main():
     client = MongoClient(os.getenv("MONGO_URL"))
-    game = Game(Player("Joueur", 0, [], []), cursor, Vague(1, [], cursor))
+    game = Game(Player("Joueur", 0, [], []), db, Vague(1, [], db))
 
     try:
         while True:

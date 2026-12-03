@@ -167,6 +167,7 @@ CREATE TABLE IF NOT EXISTS "dropables" (
 
 -- Static game data
 
+
 INSERT OR IGNORE INTO "characters" ("id", "name", "hp", "defense", "attack") VALUES
 	(1, 'Chevalier', 120, 20, 30),
 	(2, 'Mage', 80, 10, 45),
@@ -201,7 +202,8 @@ INSERT OR IGNORE INTO "items" ("id", "name", "rarity", "item_type", "id_effects"
 	(1, 'Epee longue', 'Rare', 'arme', 1, 0),
 	(2, 'Bouclier robuste', 'Commun', 'armure', 2, 0),
 	(3, 'Potion de soin', 'Commun', 'consommable', 3, 1),
-	(4, 'Amulette de vie', 'Epique', 'accessoire', 4, 0);
+	(4, 'Amulette de vie', 'Epique', 'accessoire', 4, 0),
+	(5, 'Anneau de puissance', 'Rare', 'accessoire', 1, 0);
 
 INSERT OR IGNORE INTO "dropables" ("id", "name") VALUES
 	(1, 'Potion de soin'),
