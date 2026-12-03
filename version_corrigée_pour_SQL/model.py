@@ -195,8 +195,26 @@ class SaveDB:
 
     @classmethod
     def find_all(cls, db) -> List["SaveDB"]:
+        print(f"Fetching all saves from SQL")
+        db.execute("""SELECT saves.player_name, saves.score, saves.vague_actuelle,
+        characters_save.name, characters_save.hp,
+        equipement_save.item_name,
+        monstre_save.name, monstre_save.hp,
+        item_save.name
+        FROM saves
+        JOIN equipe_joueur_save
+        ON saves.id_equipe = equipe_joueur_save.id
+        JOIN characters_save
+        ON equipe_joueur_save.id_character_save = characters_save.id
+        JOIN equipement_save
+        ON equipe_joueur_save.id_equipements = equipement_save.id
+        JOIN monstre_save
+        ON saves.id_monstres = monstre_save.id
+        JOIN item_save
+        ON saves.id_inventaire = item_save.id
+        """)
         return [cls.from_dict(db, result)
-                for result in db["saves"].find().sort("player_name", 1)]
+                for result in db.fetchall()]
 
     @classmethod
     def find_by_player(cls, db, player_name: str) -> Optional["SaveDB"]:
@@ -236,32 +254,34 @@ class Item:
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Item":
         return cls(
-            name=data["name"],
-            item_type=data["item_type"],
-            rarity=data["rarity"],
-            effect=data["effect"],
-            consumable=data["consumable"]
+            name=data[0],
+            item_type=data[1],
+            rarity=data[2],
+            effect={data[3]: data[4]},
+            consumable=data[5]
         )
 
     @classmethod
     def get_drop_rate(cls, db, rarity: str) -> float:
-        rarity_record = db["rarities"].find_one({"name": rarity})
+        db.execute("""SELECT rarities.drop_rate FROM rarities WHERE name = ? """, (rarity,))
+        rarity_record = db.fetchone()
+        print(f"Rarity record fetched from SQL: {rarity_record}")
         if rarity_record is None:
             raise ValueError(f"Rareté inconnue : {rarity}")
-        return float(rarity_record.get("drop_rate", 0))
+        return float(rarity_record[0])
 
     @classmethod
     def get_from_name(cls, db, name: str) -> "Item":
-        db.execute("""SELECT name, item_type, rarity, effects.name, effects.value
+        print(f"Fetching item from SQL with name: {name}")
+        db.execute("""SELECT items.name, items.item_type, items.rarity, effects.name, effects.value, items.consumable
         FROM items
-        JOIN item_effects 
-        ON items.id_effects = item_effects.id
+        JOIN item_effect 
+        ON items.id_effects = item_effect.id
         JOIN effects
-        ON item_effects.id_effect = effects.id
+        ON item_effect.id_effect = effects.id
         WHERE items.name = ?""", (name,))
         item_data = db.fetchone()
         print(f"Item data fetched from SQL: {item_data}")
-        item_data = db["items"].find_one({"name": name})
         if item_data is None:
             raise ValueError(f"Item inconnu : {name}")
         return cls.from_dict(item_data)
@@ -306,7 +326,7 @@ class VagueDB:
 
     @classmethod
     def get_wave(cls, db, vague_bornee: int) -> Dict[str, Any]:
-        db.execute("""SELECT monsters.name, monsters.attack, monsters.defense, dropables.name
+        db.execute("""SELECT monsters.name, monsters.hp, monsters.attack, monsters.defense, dropables.name
         FROM waves
         JOIN wave_monster 
         ON waves.id = wave_monster.id_wave
@@ -324,9 +344,10 @@ class VagueDB:
             print(f"monster: {mon}")
             monsters_dict["monsters"].append({
             "name": mon[0],
-            "attack": mon[1],
-            "defense": mon[2],
-            "dropable": mon[3]
+            "hp": mon[1],
+            "attack": mon[2],
+            "defense": mon[3],
+            "dropable": [mon[4]]
         })
         print(f"Monsters dict: {monsters_dict}")
         return monsters_dict

@@ -167,6 +167,7 @@ CREATE TABLE IF NOT EXISTS "dropables" (
 
 -- Static game data
 
+
 INSERT OR IGNORE INTO "characters_save" ("id", "name", "defense", "attack", "id_equipements") VALUES
 	(1, 'Chevalier', 20, 30, 1),
 	(2, 'Mage', 10, 45, 2),
@@ -265,7 +266,7 @@ INSERT OR IGNORE INTO "items" ("id", "name", "rarity", "item_type", "id_effects"
 
 INSERT OR IGNORE INTO "dropables" ("id", "name") VALUES
 	(1, 'Potion de soin'),
-	(2, 'Pieces'),
+	(2, 'Bouclier robuste'),
 	(3, 'Epee longue'),
 	(4, 'Amulette de vie');
 
