@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS "equipe_joueur_save" (
 
 CREATE TABLE IF NOT EXISTS "characters_save" (
 	"id" INTEGER NOT NULL,
+	"hp" INTEGER,
 	"name" VARCHAR,
 	"defense" INTEGER,
 	"attack" INTEGER,
@@ -168,13 +169,14 @@ CREATE TABLE IF NOT EXISTS "dropables" (
 -- Static game data
 
 
-INSERT OR IGNORE INTO "characters_save" ("id", "name", "defense", "attack", "id_equipements") VALUES
-	(1, 'Chevalier', 20, 30, 1),
-	(2, 'Mage', 10, 45, 2),
-	(3, 'Archer', 15, 35, 3),
-	(4, 'Guerrier', 25, 28, 4),
-	(5, 'Paladin', 30, 25, 5),
-	(6, 'Assassin', 12, 42, 6);
+
+INSERT OR IGNORE INTO "characters_save" ("id", "hp", "name", "defense", "attack", "id_equipements") VALUES
+	(1, 95, 'Chevalier', 20, 30, 1),
+	(2, 63, 'Mage', 10, 45, 2),
+	(3, 72, 'Archer', 15, 35, 3),
+	(4, 88, 'Guerrier', 25, 28, 4),
+	(5, 104, 'Paladin', 30, 25, 5),
+	(6, 51, 'Assassin', 12, 42, 6);
 
 INSERT OR IGNORE INTO "equipement_save" ("id", "item_name") VALUES
 	(1, 'Epee longue'),

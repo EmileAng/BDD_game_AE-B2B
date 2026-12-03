@@ -101,6 +101,7 @@
 | ------------------ | ------------ | ------------------------------ | ---------- | ---- |
 | **id**             | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
 | **name**           | VARCHAR(255) | null                           |            |      |
+| **hp**             | INTEGER      | null                           |            |      |
 | **defense**        | INTEGER      | null                           |            |      |
 | **attack**         | INTEGER      | null                           |            |      |
 | **id_equipements** | INTEGER      | null                           |            |      | 
@@ -293,6 +294,7 @@ erDiagram
 	characters_save {
 		INTEGER id
 		VARCHAR(255) name
+		INTEGER hp
 		INTEGER defense
 		INTEGER attack
 		INTEGER id_equipements
