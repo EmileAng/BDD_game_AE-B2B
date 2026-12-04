@@ -11,7 +11,7 @@
 	- [saves](#saves)
 	- [equipe_joueur_save](#equipe_joueur_save)
 	- [characters_save](#characters_save)
-	- [equipement_save](#equipement_save)
+	- [character_equipement_save](#character_equipement_save)
 	- [equipe_monstre_save](#equipe_monstre_save)
 	- [monstre_save](#monstre_save)
 	- [inventaire_save](#inventaire_save)
@@ -23,6 +23,7 @@
 	- [effects](#effects)
 	- [difficulty](#difficulty)
 	- [dropables](#dropables)
+	- [equipement_save](#equipement_save)
 - [Relationships](#relationships)
 - [Database Diagram](#database-diagram)
 
@@ -107,12 +108,12 @@
 | **id_equipements** | INTEGER      | null                           |            |      | 
 
 
-### equipement_save
+### character_equipement_save
 
-| Name          | Type         | Settings                       | References                            | Note |
-| ------------- | ------------ | ------------------------------ | ------------------------------------- | ---- |
-| **id**        | INTEGER      | 🔑 PK, not null, autoincrement | fk_equipement_save_id_characters_save |      |
-| **item_name** | VARCHAR(255) | null                           |                                       |      | 
+| Name                   | Type    | Settings                       | References                                                | Note |
+| ---------------------- | ------- | ------------------------------ | --------------------------------------------------------- | ---- |
+| **id**                 | INTEGER | 🔑 PK, not null, autoincrement | fk_equipement_save_id_characters_save                     |      |
+| **id_equipement_save** | INTEGER | null                           | fk_character_equipement_save_id_item_save_equipement_save |      | 
 
 
 ### equipe_monstre_save
@@ -215,13 +216,21 @@
 | **name** | VARCHAR(255) | null                           |                          |      | 
 
 
+### equipement_save
+
+| Name     | Type         | Settings                       | References | Note |
+| -------- | ------------ | ------------------------------ | ---------- | ---- |
+| **id**   | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
+| **name** | VARCHAR(255) | null                           |            |      | 
+
+
 ## Relationships
 
 - **waves to wave_monster**: one_to_one
 - **monsters to wave_monster**: many_to_one
 - **saves to equipe_joueur_save**: one_to_one
 - **equipe_joueur_save to characters_save**: one_to_many
-- **equipement_save to characters_save**: one_to_one
+- **character_equipement_save to characters_save**: one_to_one
 - **saves to equipe_monstre_save**: one_to_one
 - **monstre_save to equipe_monstre_save**: many_to_one
 - **inventaire_save to saves**: one_to_one
@@ -229,6 +238,7 @@
 - **items to item_effect**: one_to_many
 - **effects to item_effect**: one_to_many
 - **dropables to monsters**: many_to_one
+- **character_equipement_save to equipement_save**: one_to_many
 
 ## Database Diagram
 
@@ -238,7 +248,7 @@ erDiagram
 	monsters }o--|| wave_monster : references
 	saves ||--|| equipe_joueur_save : references
 	equipe_joueur_save ||--o{ characters_save : references
-	equipement_save ||--|| characters_save : references
+	character_equipement_save ||--|| characters_save : references
 	saves ||--|| equipe_monstre_save : references
 	monstre_save }o--|| equipe_monstre_save : references
 	inventaire_save ||--|| saves : references
@@ -246,6 +256,7 @@ erDiagram
 	items ||--o{ item_effect : references
 	effects ||--o{ item_effect : references
 	dropables }o--|| monsters : references
+	character_equipement_save ||--o{ equipement_save : references
 
 	characters {
 		INTEGER id
@@ -300,9 +311,9 @@ erDiagram
 		INTEGER id_equipements
 	}
 
-	equipement_save {
+	character_equipement_save {
 		INTEGER id
-		VARCHAR(255) item_name
+		INTEGER id_equipement_save
 	}
 
 	equipe_monstre_save {
@@ -368,6 +379,11 @@ erDiagram
 	}
 
 	dropables {
+		INTEGER id
+		VARCHAR(255) name
+	}
+
+	equipement_save {
 		INTEGER id
 		VARCHAR(255) name
 	}

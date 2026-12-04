@@ -182,9 +182,9 @@ class SaveDB:
     @classmethod
     def from_dict(cls, db, data: Dict[str, Any]) -> "SaveDB":
         return cls(
-            player_name=data["player_name"],
-            score=data.get("score", 0),
-            vague_actuelle=data.get("vague_actuelle", 1),
+            player_name=data[0],
+            score=data[1] or 0,
+            vague_actuelle=data[2] or 1,
             equipe=[CharacterSaveDB.from_dict(db, char)
                     for char in data.get("equipe", [])],
             monsters=[MonsterSaveDB.from_dict(mon)
@@ -198,7 +198,7 @@ class SaveDB:
         print(f"Fetching all saves from SQL")
         db.execute("""SELECT saves.player_name, saves.score, saves.vague_actuelle,
         characters_save.name, characters_save.hp,
-        equipement_save.item_name,
+        equipement_save.name,
         monstre_save.name, monstre_save.hp,
         item_save.name
         FROM saves
@@ -206,15 +206,19 @@ class SaveDB:
         ON saves.id_equipe = equipe_joueur_save.id
         JOIN characters_save
         ON equipe_joueur_save.id_character_save = characters_save.id
+        JOIN character_equipement_save
+        ON characters_save.id_equipements = character_equipement_save.id
         JOIN equipement_save
-        ON equipe_joueur_save.id_equipements = equipement_save.id
+        ON character_equipement_save.id_equipement_save = equipement_save.id
         JOIN monstre_save
         ON saves.id_monstres = monstre_save.id
         JOIN item_save
         ON saves.id_inventaire = item_save.id
         """)
+        result = db.fetchall()
+        print(f"Result fetched from SQL: {result}")
         return [cls.from_dict(db, result)
-                for result in db.fetchall()]
+                for result in result]
 
     @classmethod
     def find_by_player(cls, db, player_name: str) -> Optional["SaveDB"]:

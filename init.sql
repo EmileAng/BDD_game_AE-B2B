@@ -53,26 +53,28 @@ CREATE TABLE IF NOT EXISTS "saves" (
 CREATE TABLE IF NOT EXISTS "equipe_joueur_save" (
 	"id" INTEGER NOT NULL,
 	"id_character_save" INTEGER,
-	PRIMARY KEY("id"),
+	PRIMARY KEY("id", "id_character_save"),
 	FOREIGN KEY ("id_character_save") REFERENCES "characters_save"("id")
 	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
 CREATE TABLE IF NOT EXISTS "characters_save" (
 	"id" INTEGER NOT NULL,
-	"hp" INTEGER,
 	"name" VARCHAR,
+	"hp" INTEGER,
 	"defense" INTEGER,
 	"attack" INTEGER,
 	"id_equipements" INTEGER,
 	PRIMARY KEY("id")
 );
 
-CREATE TABLE IF NOT EXISTS "equipement_save" (
+CREATE TABLE IF NOT EXISTS "character_equipement_save" (
 	"id" INTEGER NOT NULL,
-	"item_name" VARCHAR,
+	"id_equipement_save" INTEGER,
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("id") REFERENCES "characters_save"("id_equipements")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
+	FOREIGN KEY ("id_equipement_save") REFERENCES "equipement_save"("id")
 	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
@@ -166,8 +168,14 @@ CREATE TABLE IF NOT EXISTS "dropables" (
 	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
--- Static game data
+CREATE TABLE IF NOT EXISTS "equipement_save" (
+	"id" INTEGER NOT NULL,
+	"name" VARCHAR,
+	PRIMARY KEY("id")
+);
 
+
+-- Static game data
 
 
 INSERT OR IGNORE INTO "characters_save" ("id", "hp", "name", "defense", "attack", "id_equipements") VALUES
@@ -178,7 +186,7 @@ INSERT OR IGNORE INTO "characters_save" ("id", "hp", "name", "defense", "attack"
 	(5, 104, 'Paladin', 30, 25, 5),
 	(6, 51, 'Assassin', 12, 42, 6);
 
-INSERT OR IGNORE INTO "equipement_save" ("id", "item_name") VALUES
+INSERT OR IGNORE INTO "equipement_save" ("id", "name") VALUES
 	(1, 'Epee longue'),
 	(2, 'Anneau de puissance'),
 	(3, 'Amulette de vie'),
@@ -186,13 +194,24 @@ INSERT OR IGNORE INTO "equipement_save" ("id", "item_name") VALUES
 	(5, 'Bouclier robuste'),
 	(6, 'Anneau de puissance');
 
+INSERT OR IGNORE INTO "character_equipement_save" ("id", "id_equipement_save") VALUES
+	(1, 1),
+	(2, 2),
+	(3, 3),
+	(4, 4),
+	(5, 5),
+	(6, 6);
+
 INSERT OR IGNORE INTO "equipe_joueur_save" ("id", "id_character_save") VALUES
 	(1, 1),
 	(1, 2),
+	(1, 3),
 	(2, 3),
 	(2, 4),
+	(2, 5),
 	(3, 5),
-	(3, 6);
+	(3, 6),
+	(3, 1);
 
 INSERT OR IGNORE INTO "monstre_save" ("id", "name", "hp") VALUES
 	(1, 'Slime', 30),
@@ -309,3 +328,35 @@ INSERT OR IGNORE INTO "scores" ("id", "player_name", "score") VALUES
 	
 
 
+-- SELECT saves.player_name, saves.score, saves.vague_actuelle,
+--         characters_save.name, characters_save.hp,
+--         equipement_save.name,
+--         monstre_save.name, monstre_save.hp,
+--         item_save.name
+--         FROM saves
+--         JOIN equipe_joueur_save
+--         ON saves.id_equipe = equipe_joueur_save.id
+--         JOIN characters_save
+--         ON equipe_joueur_save.id_character_save = characters_save.id
+--         JOIN character_equipement_save
+--         ON characters_save.id_equipements = character_equipement_save.id
+--         JOIN equipement_save
+--         ON character_equipement_save.id_equipement_save = equipement_save.id
+--         JOIN monstre_save
+--         ON saves.id_monstres = monstre_save.id
+--         JOIN item_save
+--         ON saves.id_inventaire = item_save.id
+
+
+
+
+
+-- SELECT *
+--         FROM saves
+--         JOIN equipe_joueur_save
+--         ON saves.id_equipe = equipe_joueur_save.id
+--         JOIN characters_save
+--         ON equipe_joueur_save.id_character_save = characters_save.id
+--         JOIN character_equipement_save
+--         ON characters_save.id_equipements = character_equipement_save.id
+        
