@@ -4,11 +4,13 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 from affichage import Affichage
+
 from vues import (OPTIONS_TOUR, VueChargerSauvegarde, VueChoixCible, VueGameOver, VueInfoTour,
                   VueInventaire, VueLeaderboard, VueQuitter, VueSelectionCibleObjet,
                   VueSelectionEquipe, VueTourJoueur)
 from model import (CharacterDB, CharacterSaveDB, Difficulty, MonsterDB, MonsterSaveDB,
-                   SaveDB, ScoreDB, VagueDB)
+                   SaveDB, ScoreDB, VagueDB) 
+from model import Item as ModelItem
 import sqlite3
 
 
@@ -225,6 +227,10 @@ class Character(Entity):
         character = cls.FromDTO(base)
         character.hp = max(0, min(data["hp"], character.max_hp))
         for item in data["equipement"]:
+            item = ModelItem.get_from_name(db, item["name"])
+            print(f" balise equipement{data['equipement']} ")
+            print(f"Item fetched from SQL: {item}")
+            # if not item == Item:
             character.EquipItem(item.to_game_item(db))
         return character
 

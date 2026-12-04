@@ -245,7 +245,7 @@ class SaveDB:
         # print(f"dict_result[0]: {dict_result[0]}")
         print(f"Final dict_result: {dict_result}")
         for result in dict_result:
-        return [cls.from_dict(db, dict_result)]
+        # return [cls.from_dict(db, dict_result)]
             print(f"\nResult: {result}\n")
         return dict_result
         #         for result in dict_result]
