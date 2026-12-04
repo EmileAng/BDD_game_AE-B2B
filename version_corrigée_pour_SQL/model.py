@@ -181,6 +181,7 @@ class SaveDB:
 
     @classmethod
     def from_dict(cls, db, data: Dict[str, Any]) -> "SaveDB":
+        print(f"Data received for from_dict: {data}")
         return cls(
             player_name=data[0],
             score=data[1] or 0,
@@ -196,7 +197,7 @@ class SaveDB:
     @classmethod
     def find_all(cls, db) -> List["SaveDB"]:
         print(f"Fetching all saves from SQL")
-        db.execute("""SELECT saves.player_name, saves.score, saves.vague_actuelle,
+        db.execute("""SELECT saves.id, saves.player_name, saves.score, saves.vague_actuelle,
         characters_save.name, characters_save.hp,
         equipement_save.name,
         monstre_save.name, monstre_save.hp,
@@ -216,9 +217,35 @@ class SaveDB:
         ON saves.id_inventaire = item_save.id
         """)
         result = db.fetchall()
-        print(f"Result fetched from SQL: {result}")
-        return [cls.from_dict(db, result)
-                for result in result]
+        dict_result = []
+        print(f"Initial dict_result: {dict_result}")
+        for i, data in enumerate(result):
+            # si l'id n'existe pas, on créé en entier la structure de la save
+            if not any(d["id"] == data[0] for d in dict_result):
+                dict_result.append({
+                    "id": data[0],
+                    "player_name": data[1],
+                    "score": data[2] or 0,
+                    "vague_actuelle": data[3] or 1,
+                    "equipe": [{"name": data[4], "hp": data[5], "equipement": [{"name": data[6]}]}],
+                    "monsters": [{"name": data[7], "hp": data[8]}],
+                    "inventaire": [{"name": data[9]}]
+                })
+            # si l'id existe déjà dans dict_result, on ajoute les informations supplémentaires
+            else:
+                if any(d["id"] == data[0] for d in dict_result):
+                    d = next(d for d in dict_result if d["id"] == data[0])
+                    d["equipe"].append({"name": data[4], "hp": data[5], "equipement": [{"name": data[6]}]})
+                    d["monsters"].append({"name": data[7], "hp": data[8]})
+                    d["inventaire"].append({"name": data[9]})
+
+        # print(f"\n\nFinal dict_result: {dict_result}\n\n")
+        # print(f"dict_result[0]: {dict_result[0]}")
+        print(f"Final dict_result: {dict_result}")
+        for result in dict_result:
+            print(f"\nResult: {result}\n")
+        return [cls.from_dict(db, dict_result)
+                for result in dict_result]
 
     @classmethod
     def find_by_player(cls, db, player_name: str) -> Optional["SaveDB"]:
