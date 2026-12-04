@@ -40,14 +40,14 @@ def details_objet(objet) -> str:
 
 
 def details_sauvegarde(sauvegarde) -> str:
-	lignes = [f"Joueur : {sauvegarde.player_name}", f"Score : {sauvegarde.score}",
-	          f"Vague : {sauvegarde.vague_actuelle}"]
+	lignes = [f"Joueur : {sauvegarde['player_name']}", f"Score : {sauvegarde["score"]}",
+	          f"Vague : {sauvegarde["vague_actuelle"]}"]
 	lignes += ["", "Équipe"]
-	lignes += [f"{perso.name} - PV {perso.hp}" for perso in sauvegarde.equipe]
+	lignes += [f"{perso["name"]} - PV {perso["hp"]}" for perso in sauvegarde["equipe"]]
 	lignes += ["", "Monstres"]
-	lignes += [f"{monstre.name} - PV {monstre.hp}" for monstre in sauvegarde.monsters]
+	lignes += [f"{monstre["name"]} - PV {monstre["hp"]}" for monstre in sauvegarde["monsters"]]
 	lignes += ["", "Inventaire"]
-	lignes += [objet.name for objet in sauvegarde.inventaire] or ["Vide"]
+	lignes += [objet["name"] for objet in sauvegarde["inventaire"]] or ["Vide"]
 	return "\n".join(lignes)
 
 
@@ -303,7 +303,7 @@ def VueChargerSauvegarde(sauvegardes: List) -> Callable:
 	def inner_VueChargerSauvegarde(index: int):
 		selected_box = Affichage.create_select_box(
 			titre="Charger une sauvegarde",
-			items=[f"{save.player_name} - {save.score}" for save in sauvegardes],
+			items=[f"{save["player_name"]} - {save["score"]}" for save in sauvegardes],
 			index=index,
 			box_color="blue",
 			text_color="white",

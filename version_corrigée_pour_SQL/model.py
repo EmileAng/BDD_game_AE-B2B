@@ -28,15 +28,17 @@ class CharacterDB:
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "CharacterDB":
         return cls(
-            name=data["name"],
-            hp=data["hp"],
-            defense=data["defense"],
-            attack=data["attack"]
+            name=data[0],
+            hp=data[1],
+            defense=data[2],
+            attack=data[3]
         )
 
     @classmethod
     def find_by_name(cls, db, name: str) -> Optional["CharacterDB"]:
-        result = db["characters"].find_one({"name": name})
+        db.execute("""SELECT name, hp, defense, attack FROM characters WHERE name = ?""", (name,))
+        result = db.fetchone()
+        print(f"fetch result: {result}")
         return cls.from_dict(result) if result else None
 
     @classmethod
@@ -243,10 +245,10 @@ class SaveDB:
         # print(f"dict_result[0]: {dict_result[0]}")
         print(f"Final dict_result: {dict_result}")
         for result in dict_result:
+        return [cls.from_dict(db, dict_result)]
             print(f"\nResult: {result}\n")
-        return [cls.from_dict(db, dict_result)
-                for result in dict_result]
-
+        return dict_result
+        #         for result in dict_result]
     @classmethod
     def find_by_player(cls, db, player_name: str) -> Optional["SaveDB"]:
         result = db["saves"].find_one({"player_name": player_name})

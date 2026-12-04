@@ -18,7 +18,6 @@ conn = sqlite3.connect("db.db")
 @dataclass
 class Item:
     name: str
-
     item_type: str
     # Probabilité entre 0 et 1, comme dans la collection "rarities"
     drop_rate: float
@@ -207,24 +206,25 @@ class Character(Entity):
 
     @classmethod
     def FromDTO(cls, data: CharacterDB) -> "Character":
-        name, hp, defense, attack = data
+        #name, hp, defense, attack = data
         return cls(
-            name=name,
-            hp=hp,
-            max_hp=hp,
-            attack=attack,
-            defense=defense,
+            name=data.name,
+            hp=data.hp,
+            max_hp=data.hp,
+            attack=data.attack,
+            defense=data.defense,
             equipement=[]
         )
 
     @classmethod
     def FromSave(cls, db, data: CharacterSaveDB) -> "Character":
-        base = CharacterDB.find_by_name(db, data.name)
+        base = CharacterDB.find_by_name(db, data["name"])
         if base is None:
-            raise ValueError(f"Personnage inconnu : {data.name}")
+            raise ValueError(f"Personnage inconnu : {data["name"]}")
+        print(f"voici la base: {base}")
         character = cls.FromDTO(base)
-        character.hp = max(0, min(data.hp, character.max_hp))
-        for item in data.equipement:
+        character.hp = max(0, min(data["hp"], character.max_hp))
+        for item in data["equipement"]:
             character.EquipItem(item.to_game_item(db))
         return character
 
@@ -459,9 +459,9 @@ class Game:
         if choix is None or not save_data:
             return False
         save = save_data[choix]
-        team = [Character.FromSave(self.db, char) for char in save.equipe]
+        team = [Character.FromSave(self.db, char) for char in save["equipe"]]
         inventory: List[Item] = [item.to_game_item(self.db)
-                                 for item in save.inventaire]
+                                 for item in save["inventaire"]]
         self.player = Player(save.player_name, save.score, team, inventory)
         self.vague = Vague.FromSave(
             self.db, save.vague_actuelle, save.monsters)
