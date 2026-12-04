@@ -466,7 +466,8 @@ class Game:
             return False
         save = save_data[choix]
         team = [Character.FromSave(self.db, char) for char in save["equipe"]]
-        inventory: List[Item] = [item.to_game_item(self.db)
+        print(f"inventory: {save[choix]}")
+        inventory: List[ModelItem] = [item.to_game_item(self.db)
                                  for item in save["inventaire"]]
         self.player = Player(save.player_name, save.score, team, inventory)
         self.vague = Vague.FromSave(
