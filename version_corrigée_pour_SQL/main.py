@@ -10,6 +10,7 @@ import sqlite3
 
 conn = sqlite3.connect('db.db')
 db = conn.cursor()
+conn.row_factory = sqlite3.Row
 
 def main():
     client = MongoClient(os.getenv("MONGO_URL"))

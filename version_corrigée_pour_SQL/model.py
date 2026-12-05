@@ -78,6 +78,10 @@ class MonsterDB:
 
     @classmethod
     def find_by_name(cls, db, name: str) -> Optional["MonsterDB"]:
+        db.execute("""SELECT * FROM monsters
+        JOIN dropables 
+        ON  monsters.id_dropables = dropables.id
+        WHERE monsters.name = ?""", (name,))
         result = db["monsters"].find_one({"name": name})
         return cls.from_dict(db, result) if result else None
 
