@@ -296,7 +296,8 @@ INSERT OR IGNORE INTO "monsters" ("id", "name", "hp", "defense", "attack", "id_d
 	(2, 'Gobelin', 50, 12, 18, 2),
 	(3, 'Squelette', 70, 15, 22, 3),
 	(4, 'Orc', 120, 25, 30, 2),
-	(5, 'Dragon', 300, 50, 55, 4);
+	(5, 'Dragon', 300, 50, 55, 4),
+	(6, 'Slime', 30, 5, 8, 2);
 
 INSERT OR IGNORE INTO "waves" ("id", "start_number", "end_number") VALUES
 	(1, 1, 3),

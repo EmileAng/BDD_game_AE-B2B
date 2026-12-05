@@ -5,10 +5,10 @@ Les classes de jeu (game_classes.py) sont construites à partir de ces DTO.
 """
 from dataclasses import dataclass
 from typing import Dict, List, Any, Optional, TYPE_CHECKING
+from unittest import result
 
 if TYPE_CHECKING:
     from game_classes import Enemy, Equipable, Consumable
-
 
 @dataclass
 class CharacterDB:
@@ -36,12 +36,15 @@ class CharacterDB:
 
     @classmethod
     def find_by_name(cls, db, name: str) -> Optional["CharacterDB"]:
-        result = db["characters"].find_one({"name": name})
+        db.execute("""SELECT * FROM characters WHERE name = ?""", (name,))
+        result = db.fetchone()
         return cls.from_dict(result) if result else None
 
     @classmethod
     def find_all(cls, db) -> List["CharacterDB"]:
-        return [cls.from_dict(result) for result in db["characters"].find()]
+        db.execute("""SELECT * FROM characters""")
+        results = db.fetchall()
+        return [cls.from_dict(result) for result in results]
 
 
 @dataclass
@@ -82,7 +85,7 @@ class MonsterDB:
         JOIN dropables 
         ON  monsters.id_dropables = dropables.id
         WHERE monsters.name = ?""", (name,))
-        result = db["monsters"].find_one({"name": name})
+        result = db.fetchone()
         return cls.from_dict(db, result) if result else None
 
     def to_enemy(self, db, difficulty: "Difficulty") -> "Enemy":
@@ -301,8 +304,8 @@ class VagueDB:
 
     @classmethod
     def get_wave(cls, db, vague_bornee: int) -> Dict[str, Any]:
-        wave = db["vagues"].find_one({"start_number": {"$lte": vague_bornee},
-                                      "end_number": {"$gte": vague_bornee}})
+        db.execute("SELECT * FROM waves WHERE start_number <= ? AND end_number >= ?", (vague_bornee, vague_bornee))
+        wave = db.fetchone()
         if wave is None:
             raise ValueError(f"Aucune vague trouvée pour le numéro {vague_bornee}")
         return wave
@@ -317,11 +320,12 @@ class VagueDB:
 
     @classmethod
     def _get_max_wave(cls, db) -> int:
-        max_wave_record = db["vagues"].find_one(sort=[("end_number", -1)])
-        if max_wave_record is None:
+        db.execute("SELECT MAX(end_number) FROM waves")
+        max_wave_record = db.fetchone()
+        if max_wave_record is None or max_wave_record[0] is None:
             raise ValueError(
                 "Impossible de déterminer le nombre maximum de vagues")
-        return max_wave_record.get("end_number", 1)
+        return max_wave_record[0] or 1
 
 
 @dataclass
@@ -353,10 +357,12 @@ class Difficulty:
 
     @classmethod
     def get_difficulty(cls, db, lap: int) -> "Difficulty":
-        diff_record = db["difficulty"].find_one({"lap": lap})
+        db.execute("SELECT lap, health_multiplier, attack_multiplier, defense_multiplier, item_multiplier FROM difficulty WHERE lap = ?", (lap,))
+        diff_record = db.fetchone()
         if diff_record is None:
             # Au-delà du dernier lap défini, on garde la difficulté maximale
-            diff_record = db["difficulty"].find_one(sort=[("lap", -1)])
+            db.execute("SELECT lap, health_multiplier, attack_multiplier, defense_multiplier, item_multiplier FROM difficulty ORDER BY lap DESC LIMIT 1")
+            diff_record = db.fetchone()
         if diff_record is None:
             raise ValueError(
                 f"Impossible de trouver la difficulté pour le LAP {lap}")

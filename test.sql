@@ -29,3 +29,14 @@ def get_wave(cls, db, vague_bornee: int) -> Dict[str, Any]:
             raise ValueError(
                 f"Impossible de trouver la difficulté pour le LAP {lap}")
         return cls.from_dict(diff_record)
+
+
+SELECT * FROM saves
+JOIN equipe_joueur_save
+ON saves.id_equipe = equipe_joueur_save.id
+JOIN characters_save
+ON equipe_joueur_save.id_character_save = characters_save.id
+JOIN equipement_save
+ON characters_save.id_equipements = equipement_save.id
+
+
