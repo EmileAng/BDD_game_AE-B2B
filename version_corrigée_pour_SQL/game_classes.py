@@ -4,22 +4,19 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 from affichage import Affichage
-
 from vues import (OPTIONS_TOUR, VueChargerSauvegarde, VueChoixCible, VueGameOver, VueInfoTour,
                   VueInventaire, VueLeaderboard, VueQuitter, VueSelectionCibleObjet,
                   VueSelectionEquipe, VueTourJoueur)
 from model import (CharacterDB, CharacterSaveDB, Difficulty, MonsterDB, MonsterSaveDB,
-                   SaveDB, ScoreDB, VagueDB) 
-from model import Item as ModelItem
-import sqlite3
-
+                   SaveDB, ScoreDB, VagueDB)
 
 ACTION_ATTAQUER, ACTION_OBJET, ACTION_PASSER, ACTION_SAUVEGARDER = range(4)
-conn = sqlite3.connect("db.db")
+
 
 @dataclass
 class Item:
     name: str
+
     item_type: str
     # Probabilité entre 0 et 1, comme dans la collection "rarities"
     drop_rate: float
@@ -208,7 +205,6 @@ class Character(Entity):
 
     @classmethod
     def FromDTO(cls, data: CharacterDB) -> "Character":
-        #name, hp, defense, attack = data
         return cls(
             name=data.name,
             hp=data.hp,
@@ -220,17 +216,12 @@ class Character(Entity):
 
     @classmethod
     def FromSave(cls, db, data: CharacterSaveDB) -> "Character":
-        base = CharacterDB.find_by_name(db, data["name"])
+        base = CharacterDB.find_by_name(db, data.name)
         if base is None:
-            raise ValueError(f"Personnage inconnu : {data["name"]}")
-        print(f"voici la base: {base}")
+            raise ValueError(f"Personnage inconnu : {data.name}")
         character = cls.FromDTO(base)
-        character.hp = max(0, min(data["hp"], character.max_hp))
-        for item in data["equipement"]:
-            item = ModelItem.get_from_name(db, item["name"])
-            print(f" balise equipement{data['equipement']} ")
-            print(f"Item fetched from SQL: {item}")
-            # if not item == Item:
+        character.hp = max(0, min(data.hp, character.max_hp))
+        for item in data.equipement:
             character.EquipItem(item.to_game_item(db))
         return character
 
@@ -250,8 +241,8 @@ class Player:
         return len(self.team) >= 3
 
     def _get_available_characters(self, db) -> List[Character]:
-        db.execute(f"""SELECT name, hp, defense, attack FROM characters""")
-        result = db.fetchall()
+        result = CharacterDB.find_all(db)
+
         return [Character.FromDTO(data) for data in result]
 
     def GetAliveCharacters(self) -> List[Character]:
@@ -320,8 +311,6 @@ class Vague:
         self.save_requested = False
 
     def PickEnemies(self) -> None:
-        # Récupère la vague actuelle depuis la base de données
-       
         vague = VagueDB.find_wave_number(self.db, self.vague_actuelle)
         lap = self.GetDifficulty()
         possible_monsters = VagueDB.get_enemies(self.db, vague, lap)
@@ -434,10 +423,10 @@ class Vague:
 
 class Game:
 
-    def __init__(self, player: Player, db, vague: Vague):
+    def __init__(self, player: Player, mongoClient, vague: Vague):
         self.player = player
         # base de données MongoDB (client["game_db"])
-        self.db = db
+        self.mongoClient = mongoClient
         self.vague = vague
 
     def _ask_player_name(self) -> str:
@@ -453,32 +442,31 @@ class Game:
             monsters=self.vague.ToSave(),
             inventaire=list(self.player.inventory)
         )
-        save_data.save(self.db)
+        save_data.save(self.mongoClient)
         Affichage.display_vue(VueInfoTour(
             self.player.team, f"Partie de {self.player.name} sauvegardée (vague {self.vague.vague_actuelle})", self.vague.monsters))
 
     def LoadGame(self) -> bool:
         """Charge une sauvegarde et la joue. Retourne True si le joueur veut quitter."""
-        save_data = SaveDB.find_all(self.db)
+        save_data = SaveDB.find_all(self.mongoClient)
         choix = Affichage.display_vue(
             VueChargerSauvegarde(save_data), len(save_data))
         if choix is None or not save_data:
             return False
         save = save_data[choix]
-        team = [Character.FromSave(self.db, char) for char in save["equipe"]]
-        print(f"inventory: {save[choix]}")
-        inventory: List[ModelItem] = [item.to_game_item(self.db)
-                                 for item in save["inventaire"]]
+        team = [Character.FromSave(self.mongoClient, char) for char in save.equipe]
+        inventory: List[Item] = [item.to_game_item(self.mongoClient)
+                                 for item in save.inventaire]
         self.player = Player(save.player_name, save.score, team, inventory)
         self.vague = Vague.FromSave(
-            self.db, save.vague_actuelle, save.monsters)
+            self.mongoClient, save.vague_actuelle, save.monsters)
         return self._play()
 
     def LaunchGame(self) -> bool:
         """Lance une nouvelle partie. Retourne True si le joueur veut quitter."""
         self.player = Player(self._ask_player_name(), 0, [], [])
-        self.vague = Vague(1, [], self.db)
-        self.player.CreateTeam(self.db)
+        self.vague = Vague(1, [], self.mongoClient)
+        self.player.CreateTeam(self.mongoClient)
         return self._play()
 
     def _play(self) -> bool:
@@ -490,16 +478,16 @@ class Game:
 
     def GameOver(self) -> bool:
         ScoreDB(player_name=self.player.name,
-                score=self.player.score).save(self.db)
+                score=self.player.score).save(self.mongoClient)
         # partie perdue : la sauvegarde n'a plus de sens
-        SaveDB.delete(self.db, self.player.name)
+        SaveDB.delete(self.mongoClient, self.player.name)
         Affichage.display_vue(VueInfoTour(
             self.player.team, f"Votre équipe est vaincue à la vague {self.vague.vague_actuelle}.\nScore final : {self.player.score}", self.vague.monsters))
         choix = Affichage.display_vue(VueGameOver(), 2)
         return choix == 1
 
     def ShowLeaderboard(self):
-        leaderboard_data = ScoreDB.get_leaderboard(self.db)
+        leaderboard_data = ScoreDB.get_leaderboard(self.mongoClient)
         Affichage.display_vue(VueLeaderboard(leaderboard_data))
 
     def Exit(self):
