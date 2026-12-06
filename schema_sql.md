@@ -24,6 +24,7 @@
 	- [difficulty](#difficulty)
 	- [dropables](#dropables)
 	- [equipement_save](#equipement_save)
+	- [monster_drop](#monster_drop)
 - [Relationships](#relationships)
 - [Database Diagram](#database-diagram)
 
@@ -47,14 +48,14 @@
 
 ### monsters
 
-| Name             | Type         | Settings                       | References                    | Note |
-| ---------------- | ------------ | ------------------------------ | ----------------------------- | ---- |
-| **id**           | INTEGER      | 🔑 PK, not null, autoincrement | fk_monsters_id_monstres_vague |      |
-| **name**         | VARCHAR(255) | null                           |                               |      |
-| **hp**           | INTEGER      | null                           |                               |      |
-| **defense**      | INTEGER      | null                           |                               |      |
-| **attack**       | INTEGER      | null                           |                               |      |
-| **id_dropables** | INTEGER      | null                           |                               |      | 
+| Name          | Type         | Settings                       | References                    | Note |
+| ------------- | ------------ | ------------------------------ | ----------------------------- | ---- |
+| **id**        | INTEGER      | 🔑 PK, not null, autoincrement | fk_monsters_id_monstres_vague |      |
+| **name**      | VARCHAR(255) | null                           |                               |      |
+| **hp**        | INTEGER      | null                           |                               |      |
+| **defense**   | INTEGER      | null                           |                               |      |
+| **attack**    | INTEGER      | null                           |                               |      |
+| **dropables** | INTEGER      | null                           |                               |      | 
 
 
 ### waves
@@ -210,10 +211,10 @@
 
 ### dropables
 
-| Name     | Type         | Settings                       | References               | Note |
-| -------- | ------------ | ------------------------------ | ------------------------ | ---- |
-| **id**   | INTEGER      | 🔑 PK, not null, autoincrement | fk_dropables_id_monsters |      |
-| **name** | VARCHAR(255) | null                           |                          |      | 
+| Name     | Type         | Settings                       | References | Note |
+| -------- | ------------ | ------------------------------ | ---------- | ---- |
+| **id**   | INTEGER      | 🔑 PK, not null, autoincrement |            |      |
+| **name** | VARCHAR(255) | null                           |            |      | 
 
 
 ### equipement_save
@@ -224,8 +225,18 @@
 | **name** | VARCHAR(255) | null                           |            |      | 
 
 
+### monster_drop
+
+| Name                      | Type    | Settings                       | References                             | Note |
+| ------------------------- | ------- | ------------------------------ | -------------------------------------- | ---- |
+| **id**                    | INTEGER | 🔑 PK, not null, autoincrement |                                        |      |
+| **id_monsters_dropables** | INTEGER | null                           | fk_monster_drop_id_monsters_monsters   |      |
+| **id_dropables**          | INTEGER | null                           | fk_monster_drop_id_dropables_dropables |      | 
+
+
 ## Relationships
 
+- **monster_drop to monsters**: many_to_one
 - **waves to wave_monster**: one_to_one
 - **monsters to wave_monster**: many_to_one
 - **saves to equipe_joueur_save**: one_to_one
@@ -237,13 +248,14 @@
 - **item_save to inventaire_save**: many_to_one
 - **items to item_effect**: one_to_many
 - **effects to item_effect**: one_to_many
-- **dropables to monsters**: many_to_one
 - **character_equipement_save to equipement_save**: one_to_many
+- **monster_drop to dropables**: one_to_many
 
 ## Database Diagram
 
 ```mermaid
 erDiagram
+	monster_drop }o--|| monsters : references
 	waves ||--|| wave_monster : references
 	monsters }o--|| wave_monster : references
 	saves ||--|| equipe_joueur_save : references
@@ -255,8 +267,8 @@ erDiagram
 	item_save }o--|| inventaire_save : references
 	items ||--o{ item_effect : references
 	effects ||--o{ item_effect : references
-	dropables }o--|| monsters : references
 	character_equipement_save ||--o{ equipement_save : references
+	monster_drop ||--o{ dropables : references
 
 	characters {
 		INTEGER id
@@ -272,7 +284,7 @@ erDiagram
 		INTEGER hp
 		INTEGER defense
 		INTEGER attack
-		INTEGER id_dropables
+		INTEGER dropables
 	}
 
 	waves {
@@ -386,5 +398,11 @@ erDiagram
 	equipement_save {
 		INTEGER id
 		VARCHAR(255) name
+	}
+
+	monster_drop {
+		INTEGER id
+		INTEGER id_monsters_dropables
+		INTEGER id_dropables
 	}
 ```

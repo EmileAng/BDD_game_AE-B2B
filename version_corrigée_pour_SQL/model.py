@@ -301,19 +301,47 @@ class VagueDB:
     @classmethod
     def get_lap(cls, db, vague_actuelle: int) -> int:
         return (vague_actuelle - 1) // cls._get_max_wave(db) + 1
+    
+    @classmethod
+    def merge_dict(cls, wave_list: List[Dict[str, Any]]) :
+        if not wave_list:
+            raise ValueError("La liste des vagues est vide")
+        merged_wave = dict(wave_list[0])
+        merged_wave['monsters'] = merged_wave['name']
+        print(f"Initial merged wave: {merged_wave}")
+        for wave in wave_list[1:]:
+            merged_wave["monsters"].extend(wave.get("monsters", []))
+        print(f"Merged wave: {merged_wave}")
+        return merged_wave
 
+            
+        
     @classmethod
     def get_wave(cls, db, vague_bornee: int) -> Dict[str, Any]:
-        db.execute("SELECT * FROM waves WHERE start_number <= ? AND end_number >= ?", (vague_bornee, vague_bornee))
-        wave = db.fetchone()
+        #
+        db.execute("""SELECT * FROM wave_monster
+        JOIN waves
+        ON wave_monster.id_wave = waves.id
+        JOIN monsters
+        ON wave_monster.id_monster = monsters.id
+        JOIN dropables
+        ON monsters.id_dropables = dropables.id
+        WHERE waves.start_number <= ? AND waves.end_number >= ?""", (vague_bornee, vague_bornee))
+        wave = db.fetchall()
+        print(f"wavelist: {wave}")
+        for i in wave:
+            print(f"wave: {dict(i)}")
+        wave = cls.merge_dict(wave)
         if wave is None:
             raise ValueError(f"Aucune vague trouvée pour le numéro {vague_bornee}")
-        return wave
+        return dict(wave)
 
     @classmethod
     def get_enemies(cls, db, vague_bornee: int, lap: int) -> List["Enemy"]:
         wave = cls.get_wave(db, vague_bornee)
+        print(f"vague de type {type(wave)}")
         difficulty = Difficulty.get_difficulty(db, lap)
+        print(f"Wave: {wave}, Difficulty: {difficulty}")
         possible_monsters = [MonsterDB.from_dict(db, mon)
                              for mon in wave.get("monsters", [])]
         return [mon.to_enemy(db, difficulty) for mon in possible_monsters]
