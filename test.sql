@@ -40,3 +40,12 @@ JOIN equipement_save
 ON characters_save.id_equipements = equipement_save.id
 
 
+SELECT * 
+            FROM saves
+            JOIN equipe_joueur_save
+            ON saves.id_equipe = equipe_joueur_save.id
+            JOIN characters_save 
+            ON equipe_joueur_save.id_character_save = characters_save.id
+            JOIN equipement_save
+            ON characters_save.id_equipements = equipement_save.id
+            WHERE player_name = 'Player1'

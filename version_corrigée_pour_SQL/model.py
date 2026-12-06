@@ -206,6 +206,24 @@ class SaveDB:
 
     @classmethod
     def find_all(cls, db) -> List["SaveDB"]:
+        # récupérer les sauvegardes de tous les joueurs
+        db.execute("""SELECT player_name, score, vague_actuelle FROM saves""")
+        names = to_dict(db.fetchall())
+        print(f"Names: {names}")
+        # pour chaque score, récupérer les détails complets de la sauvegarde
+        for name in names:
+            db.execute("""SELECT characters_save.name, characters_save.hp, characters_save.defense, characters_save.attack 
+            FROM saves
+            JOIN equipe_joueur_save
+            ON saves.id_equipe = equipe_joueur_save.id
+            JOIN characters_save 
+            ON equipe_joueur_save.id_character_save = characters_save.id
+            JOIN equipement_save
+            ON characters_save.id_equipements = equipement_save.id
+            WHERE player_name = ?""", (name["player_name"],))
+            team = to_dict(db.fetchall())
+            print(f"Team for player {name['player_name']}: {team}")
+
         return [cls.from_dict(db, result)
                 for result in db["saves"].find().sort("player_name", 1)]
 

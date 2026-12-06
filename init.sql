@@ -263,7 +263,7 @@ INSERT OR IGNORE INTO "character_equipement_save" ("id", "id_equipement_save") V
 	(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (9, 9), (10, 10);
 
 INSERT OR IGNORE INTO "equipe_joueur_save" ("id", "id_character_save") VALUES
-	(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (9, 9), (10, 10);
+	(1, 1), (1, 2), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (9, 9), (10, 10);
 
 INSERT OR IGNORE INTO "equipe_monstre_save" ("id", "id_monstre_save") VALUES
 	(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (9, 9), (10, 10);
