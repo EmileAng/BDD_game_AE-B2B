@@ -250,22 +250,34 @@ class Item:
             name=data["name"],
             item_type=data["item_type"],
             rarity=data["rarity"],
-            effect=data["effect"],
+            effect={data["effect"]: data["value"]},
             consumable=data["consumable"]
         )
 
     @classmethod
     def get_drop_rate(cls, db, rarity: str) -> float:
-        rarity_record = db["rarities"].find_one({"name": rarity})
+        db.execute("""SELECT drop_rate FROM rarities WHERE name = ?""", (rarity,))
+        rarity_record = to_dict([db.fetchone()])
+        rarity_record = rarity_record[0] 
+        print(f"rarity record: {rarity_record}")
         if rarity_record is None:
             raise ValueError(f"Rareté inconnue : {rarity}")
         return float(rarity_record.get("drop_rate", 0))
 
     @classmethod
     def get_from_name(cls, db, name: str) -> "Item":
-        item_data = db["items"].find_one({"name": name})
+        db.execute("""SELECT items.name, items.item_type, items.rarity, items.consumable, effects.name AS effect, effects.value AS value FROM items
+        JOIN item_effect 
+        ON items.id_effects = item_effect.id
+        JOIN effects
+        ON item_effect.id_effect = effects.id
+        WHERE items.name = ?""", (name,))
+        item_data = db.fetchone()
+        print(f"item data{item_data}")
         if item_data is None:
             raise ValueError(f"Item inconnu : {name}")
+        item_data = to_dict([item_data])[0]
+        print(f"item data after to_dict: {item_data}")
         return cls.from_dict(item_data)
 
     def to_game_item(self, db, item_multiplier: float = 1.0) -> "Equipable | Consumable":
@@ -307,7 +319,7 @@ class VagueDB:
         return (vague_actuelle - 1) // cls._get_max_wave(db) + 1
     
     @classmethod
-    def merge_dict(cls, wave_list: List[Dict[str, Any]]) :
+    def merge_monster_dicts(cls, wave_list: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         print(f"wave_list before merge: {wave_list}")
         monsters = wave_list.copy()
         if not wave_list:
@@ -328,6 +340,8 @@ class VagueDB:
                     }
             merged_monsters[key]["dropable"].append(monster['dropable'])
         print(f"merged_monsters: {list(merged_monsters.values())}")
+        return list(merged_monsters.values())
+        
         
 
             
@@ -363,7 +377,6 @@ class VagueDB:
         
     @classmethod
     def get_wave(cls, db, vague_bornee: int) -> Dict[str, Any]:
-        #
         db.execute("""SELECT waves.start_number, waves.end_number, monsters.name, monsters.hp, monsters.defense, monsters.attack, dropables.name AS dropable FROM wave_monster
         JOIN waves
         ON wave_monster.id_wave = waves.id
@@ -375,7 +388,13 @@ class VagueDB:
         ON monster_drop.id_dropables = dropables.id
         WHERE waves.start_number <= ? AND waves.end_number >= ?""", (vague_bornee, vague_bornee))
         wave = to_dict(db.fetchall())
-        wave = cls.merge_dict(wave)
+        monsters = cls.merge_monster_dicts(wave)
+        db.execute("SELECT start_number, end_number FROM waves WHERE start_number <= ? AND end_number >= ?", (vague_bornee, vague_bornee))
+        start_end = to_dict(db.fetchall())
+        print(f"start_end: {start_end}")
+        wave = start_end[0] 
+        wave['monsters'] = monsters
+        print(f"start_end after adding monsters: {wave}")
         if wave is None:
             raise ValueError(f"Aucune vague trouvée pour le numéro {vague_bornee}")
         return wave
@@ -388,6 +407,7 @@ class VagueDB:
         print(f"Wave: {wave}, Difficulty: {difficulty}")
         possible_monsters = [MonsterDB.from_dict(db, mon)
                              for mon in wave.get("monsters", [])]
+        print(f"Possible monsters: {possible_monsters}")
         return [mon.to_enemy(db, difficulty) for mon in possible_monsters]
 
     @classmethod
