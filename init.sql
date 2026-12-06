@@ -193,7 +193,7 @@ INSERT OR IGNORE INTO "characters" ("id", "name", "hp", "defense", "attack") VAL
 
 INSERT OR IGNORE INTO "wave_monster" ("id", "id_wave", "id_monster") VALUES
 	(1, 1, 1), (2, 2, 2), (3, 3, 3), (4, 4, 4), (5, 5, 5),
-	(6, 6, 6), (7, 7, 7), (8, 8, 8), (9, 9, 9), (10, 10, 10);
+	(6, 6, 6), (7, 7, 7), (8, 8, 8), (9, 9, 9), (10, 10, 10), (11,1,2);
 
 INSERT OR IGNORE INTO "waves" ("id", "start_number", "end_number") VALUES
 	(1, 1, 5), (2, 6, 10), (3, 11, 15), (4, 16, 20), (5, 21, 25),

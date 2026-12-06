@@ -10,6 +10,10 @@ from unittest import result
 if TYPE_CHECKING:
     from game_classes import Enemy, Equipable, Consumable
 
+
+def to_dict(obj) -> Dict[str, Any]:
+    return [dict(item) for item in obj]
+
 @dataclass
 class CharacterDB:
     name: str
@@ -304,37 +308,77 @@ class VagueDB:
     
     @classmethod
     def merge_dict(cls, wave_list: List[Dict[str, Any]]) :
+        print(f"wave_list before merge: {wave_list}")
+        monsters = wave_list.copy()
         if not wave_list:
             raise ValueError("La liste des vagues est vide")
-        merged_wave = dict(wave_list[0])
-        merged_wave['monsters'] = merged_wave['name']
-        print(f"Initial merged wave: {merged_wave}")
-        for wave in wave_list[1:]:
-            merged_wave["monsters"].extend(wave.get("monsters", []))
-        print(f"Merged wave: {merged_wave}")
-        return merged_wave
+        for i, monster in enumerate(monsters):
+            monster.pop("start_number", None)
+            monster.pop("end_number", None)
+        merged_monsters = {}
+        for monster in monsters:
+            key = monster['name']
+            if key not in merged_monsters:
+                merged_monsters[key] = {
+                    "name": monster["name"],
+                    "hp": monster["hp"],
+                    "defense": monster["defense"],
+                    "attack": monster["attack"],
+                    "dropable": []
+                    }
+            merged_monsters[key]["dropable"].append(monster['dropable'])
+        print(f"merged_monsters: {list(merged_monsters.values())}")
+        
+
+            
+        
+
+
+
+        
+        # for i, monster in enumerate(monsters):
+        #     monster["dropable"] = [monster["dropable"]]
+        #     if i > 0 and monster["name"] == monsters[i-1]["name"]:
+        #         monsters[i-1]["dropable"].append(monster["dropable"][0])
+        #         monsters.pop(i)
+        #     if i > 0 and monster["name"] != monsters[i-1]["name"]:
+        #         monster["dropable"] = [monster["dropable"]]
+            
+        # for item in wave_list:
+        #     item["monsters"] = item.pop("name")
+        # pour chaque item dans la liste de vagues
+        # for i, item in enumerate(wave_list):
+        #     if i == 0:
+        #         pass
+        #     # si le nom de la liste est équivalent à celui de liste-1
+        #     if wave_list[i-1]['monsters'] == item['monsters']:
+        #         wave_list[i-1]['monsters'] += (item['monsters'])
+        #         wave_list.pop(i)
+
+        # print(f"\n\ntest result: {wave_list}\n\n")
+            # on ajoute à dropable le nom de l'item et on supprime le doublon
+        return wave_list
 
             
         
     @classmethod
     def get_wave(cls, db, vague_bornee: int) -> Dict[str, Any]:
         #
-        db.execute("""SELECT * FROM wave_monster
+        db.execute("""SELECT waves.start_number, waves.end_number, monsters.name, monsters.hp, monsters.defense, monsters.attack, dropables.name AS dropable FROM wave_monster
         JOIN waves
         ON wave_monster.id_wave = waves.id
         JOIN monsters
         ON wave_monster.id_monster = monsters.id
+        JOIN monster_drop
+        ON monsters.dropables = monster_drop.id_monsters_dropables
         JOIN dropables
-        ON monsters.id_dropables = dropables.id
+        ON monster_drop.id_dropables = dropables.id
         WHERE waves.start_number <= ? AND waves.end_number >= ?""", (vague_bornee, vague_bornee))
-        wave = db.fetchall()
-        print(f"wavelist: {wave}")
-        for i in wave:
-            print(f"wave: {dict(i)}")
+        wave = to_dict(db.fetchall())
         wave = cls.merge_dict(wave)
         if wave is None:
             raise ValueError(f"Aucune vague trouvée pour le numéro {vague_bornee}")
-        return dict(wave)
+        return wave
 
     @classmethod
     def get_enemies(cls, db, vague_bornee: int, lap: int) -> List["Enemy"]:
